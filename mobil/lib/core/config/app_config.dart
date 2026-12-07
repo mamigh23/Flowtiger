@@ -20,7 +20,7 @@ class AppConfig {
   /// Varsayılan Android emülatörünün host makineye baktığı adrestir
   /// (10.0.2.2 = geliştirme makinesinin localhost'u).
   factory AppConfig.fromEnvironment() {
-    return const AppConfig(
+    const AppConfig config = AppConfig(
       apiBaseUrl: String.fromEnvironment(
         'API_BASE_URL',
         defaultValue: 'http://10.0.2.2:8000/api/v1',
@@ -30,12 +30,55 @@ class AppConfig {
         defaultValue: 'development',
       ),
     );
+    if (config.isProduction) {
+      validateProductionApiBaseUrl(config.apiBaseUrl);
+    }
+    return config;
   }
 
   final String apiBaseUrl;
   final String environment;
 
   bool get isProduction => environment == 'production';
+
+  /// Production binary'nin yanlışlıkla localhost/test API'sine bağlanmasını
+  /// ve kimlik bilgisi taşıyan bir origin'in pakete gömülmesini engeller.
+  static void validateProductionApiBaseUrl(String value) {
+    final Uri? uri = Uri.tryParse(value);
+    final String host = uri?.host.toLowerCase() ?? '';
+    final bool localOrTestHost = host == 'localhost' ||
+        host.endsWith('.localhost') ||
+        host == '0.0.0.0' ||
+        host.startsWith('127.') ||
+        host == '::1' ||
+        host == '::' ||
+        host.endsWith('.test') ||
+        host == 'example.com' ||
+        host.endsWith('.example.com') ||
+        host == 'example.org' ||
+        host.endsWith('.example.org') ||
+        host == 'example.net' ||
+        host.endsWith('.example.net') ||
+        host.endsWith('.example') ||
+        host.endsWith('.invalid') ||
+        host.endsWith('.local');
+    final String path = uri?.path.replaceFirst(RegExp(r'/+$'), '') ?? '';
+
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.scheme != 'https' ||
+        localOrTestHost ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        !path.endsWith('/api/v1')) {
+      throw ArgumentError.value(
+        value,
+        'API_BASE_URL',
+        'Üretim API adresi HTTPS olmalı, /api/v1 ile bitmeli ve yerel/test adresi olmamalı.',
+      );
+    }
+  }
 
   /// Hassas ayrıntıların loglanabileceği tek durum.
   bool get isDebugLoggingEnabled => !isProduction;

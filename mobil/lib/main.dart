@@ -3,25 +3,78 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/links/invitation_link_channel.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
 import 'features/companies/company_controller.dart';
 import 'features/companies/company_select_screen.dart';
 import 'features/companies/company_scope.dart';
+import 'features/invitations/invitation_link_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'widgets/ui.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const ProviderScope(child: FlowTigerApp()));
 }
 
-class FlowTigerApp extends StatelessWidget {
+class FlowTigerApp extends StatefulWidget {
   const FlowTigerApp({super.key});
+
+  @override
+  State<FlowTigerApp> createState() => _FlowTigerAppState();
+}
+
+class _FlowTigerAppState extends State<FlowTigerApp> {
+  static final GlobalKey<NavigatorState> _navigatorKey =
+      GlobalKey<NavigatorState>();
+  final InvitationLinkChannel _links = InvitationLinkChannel();
+  StreamSubscription<Uri>? _linkSubscription;
+  String? _activeToken;
+
+  @override
+  void initState() {
+    super.initState();
+    _linkSubscription = _links.uriStream.listen(
+      _openInvitation,
+      onError: (Object _) {},
+    );
+    _links.initialUri().then((Uri? uri) {
+      if (uri != null) _openInvitation(uri);
+    });
+  }
+
+  void _openInvitation(Uri uri) {
+    final String? token = uri.queryParameters['token'];
+    if (!mounted || token == null || token == _activeToken) return;
+    final NavigatorState? navigator = _navigatorKey.currentState;
+    if (navigator == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openInvitation(uri));
+      return;
+    }
+    _activeToken = token;
+    navigator
+        .push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => InvitationLinkScreen(token: token),
+      ),
+    )
+        .whenComplete(() {
+      if (_activeToken == token) _activeToken = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    _linkSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'FlowTiger',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
@@ -70,7 +123,8 @@ class _AuthGateState extends ConsumerState<_AuthGate> {
   @override
   Widget build(BuildContext context) {
     // Close account/company routes at the same boundary that clears data.
-    ref.listen<CompanyScope>(companyScopeProvider, (CompanyScope? previous, CompanyScope next) {
+    ref.listen<CompanyScope>(companyScopeProvider,
+        (CompanyScope? previous, CompanyScope next) {
       // Kare içinde pop edilmez: bu geri çağrı bir build sırasında
       // tetiklenebilir ve Navigator o anda değiştirilemez.
       final NavigatorState navigator = Navigator.of(context);

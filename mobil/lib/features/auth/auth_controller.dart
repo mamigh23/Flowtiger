@@ -42,7 +42,8 @@ class AuthController extends StateNotifier<AuthState> {
   // cannot run over a newer login. Errors still reach the original caller.
   Future<T> _withStorage<T>(Future<T> Function() action) {
     final Future<T> result = _storageWork.then((_) => action());
-    _storageWork = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    _storageWork =
+        result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
     return result;
   }
 
@@ -59,7 +60,8 @@ class AuthController extends StateNotifier<AuthState> {
         state = const AuthState.unauthenticated();
         return;
       }
-      final Map<String, dynamic> payload = await _api.get<Map<String, dynamic>>('me');
+      final Map<String, dynamic> payload =
+          await _api.get<Map<String, dynamic>>('me');
       if (!_current(revision)) return;
       state = AuthState(
         status: AuthStatus.authenticated,
@@ -69,7 +71,12 @@ class AuthController extends StateNotifier<AuthState> {
       await _withStorage(() async {
         if (!_current(revision)) return;
         state = const AuthState.unauthenticated();
-        await _tokenStorage.clear();
+        try {
+          await _tokenStorage.clear();
+        } on TokenStorageException {
+          // Login remains available; the secure-storage adapter has
+          // already replaced the platform detail with a safe error.
+        }
       });
     }
   }
@@ -78,7 +85,8 @@ class AuthController extends StateNotifier<AuthState> {
     final int revision = ++_revision;
     _pendingLoginRevision = revision;
     try {
-      final Map<String, dynamic> payload = await _api.post<Map<String, dynamic>>(
+      final Map<String, dynamic> payload =
+          await _api.post<Map<String, dynamic>>(
         'auth/login',
         body: <String, String>{'email': email, 'password': password},
         authenticated: false,
@@ -101,6 +109,43 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
+  Future<void> register(
+      {required String name,
+      required String email,
+      required String password,
+      required String companyName,}) async {
+    final int revision = ++_revision;
+    final Map<String, dynamic> payload = await _api.post<Map<String, dynamic>>(
+      'auth/register',
+      body: <String, String>{
+        'name': name,
+        'email': email,
+        'password': password,
+        'company_name': companyName,
+      },
+      authenticated: false,
+    );
+    if (!_current(revision)) return;
+    final LoginResult result = LoginResult.fromJson(payload);
+    await _withStorage(() async {
+      if (!_current(revision)) return;
+      await _tokenStorage.write(result.token);
+      if (!_current(revision)) {
+        await _tokenStorage.clear();
+        return;
+      }
+      state = AuthState(status: AuthStatus.authenticated, user: result.user);
+    });
+  }
+
+  Future<void> forgotPassword({required String email}) async {
+    await _api.post<Map<String, dynamic>>(
+      'auth/password/forgot',
+      body: <String, String>{'email': email},
+      authenticated: false,
+    );
+  }
+
   /// Backend herhangi bir istekte 401 döndü.
   ///
   /// Yalnızca isteğin token'ı hâlâ güncelse oturum kapatılır.
@@ -118,11 +163,16 @@ class AuthController extends StateNotifier<AuthState> {
     ++_revision;
     if (mounted) state = const AuthState.unauthenticated();
     // Queue immediately, before a later login can queue its token write.
-    final String? token = await _withStorage(() async {
-      final String? token = await _tokenStorage.read();
-      await _tokenStorage.clear();
-      return token;
-    });
+    String? token;
+    try {
+      token = await _withStorage(() async {
+        final String? token = await _tokenStorage.read();
+        await _tokenStorage.clear();
+        return token;
+      });
+    } on TokenStorageException {
+      return;
+    }
     if (token == null) return;
     try {
       await _api.post<void>('auth/logout', accessToken: token);

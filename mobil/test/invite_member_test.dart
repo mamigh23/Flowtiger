@@ -20,42 +20,51 @@ import 'harness.dart';
 /// Yanıtta `token` YOKTUR ve burada hiçbir yerde beklenmez.
 void main() {
   Map<String, ApiRoute> sessionRoutes() => <String, ApiRoute>{
-        '/me': (_) => jsonResponse(200, <String, dynamic>{'data': userFixture()}),
+        '/me': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': userFixture()}),
         '/companies': (_) => jsonResponse(200, <String, dynamic>{
               'data': <Map<String, dynamic>>[companyFixture()],
               'meta': <String, dynamic>{'active_company_id': 7},
             }),
-        '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/customers': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/audit-logs': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
       };
 
   Object? postBody(RecordingHandler recorder) {
-    final Iterable<http.Request> matching =
-        recorder.requests.where((http.Request request) => request.method == 'POST');
+    final Iterable<http.Request> matching = recorder.requests
+        .where((http.Request request) => request.method == 'POST');
     return matching.isEmpty ? null : jsonDecode(matching.first.body);
   }
 
-  /// Davetler sekmesini açıp davet formuna gider.
+  /// Diğer → Davetler bölümünü açıp davet formuna gider.
   Future<void> openForm(WidgetTester tester) async {
     await settle(tester);
-    await tester.tap(find.text('Davetler'));
+    await tester.tap(find.text('Diğer'));
     await settle(tester);
+    await tester.tap(find.text('Davetler'));
+    await settle(tester, advance: const Duration(milliseconds: 16));
     await tester.tap(find.byTooltip('Davet gönder'));
     await settle(tester, advance: const Duration(milliseconds: 16));
   }
 
-  Map<String, ApiRoute> formRoutes(ApiRoute invitationsRoute) => <String, ApiRoute>{
+  Map<String, ApiRoute> formRoutes(ApiRoute invitationsRoute) =>
+      <String, ApiRoute>{
         ...sessionRoutes(),
         '/invitations': invitationsRoute,
       };
 
-  testWidgets('e-posta alanı ve rol seçimi gösterir', (WidgetTester tester) async {
+  testWidgets('e-posta alanı ve rol seçimi gösterir',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         handler: routes(
-          formRoutes((_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0))),
+          formRoutes(
+              (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),),
         ),
       ),
     );
@@ -71,7 +80,8 @@ void main() {
       appWith(
         storage: await signedInStorage(),
         handler: routes(
-          formRoutes((_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0))),
+          formRoutes(
+              (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),),
         ),
       ),
     );
@@ -92,7 +102,8 @@ void main() {
       appWith(
         storage: await signedInStorage(),
         handler: routes(
-          formRoutes((_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0))),
+          formRoutes(
+              (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),),
         ),
       ),
     );
@@ -112,7 +123,8 @@ void main() {
       routes(
         formRoutes(
           (http.Request request) => request.method == 'POST'
-              ? jsonResponse(201, <String, dynamic>{'data': invitationFixture()})
+              ? jsonResponse(
+                  201, <String, dynamic>{'data': invitationFixture()},)
               : jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         ),
       ),
@@ -130,11 +142,13 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Gönder'));
     await settle(tester, advance: const Duration(milliseconds: 16));
 
-    final Map<String, dynamic> body = postBody(recorder)! as Map<String, dynamic>;
+    final Map<String, dynamic> body =
+        postBody(recorder)! as Map<String, dynamic>;
     final List<String> keys = body.keys.toList()..sort();
 
     expect(keys, <String>['email', 'role']);
-    expect(body, <String, dynamic>{'email': 'yeni@flowtiger.test', 'role': 'member'});
+    expect(body,
+        <String, dynamic>{'email': 'yeni@flowtiger.test', 'role': 'member'},);
   });
 
   testWidgets('sahip rolü seçilirse gövdede owner gönderir',
@@ -175,7 +189,8 @@ void main() {
     );
   });
 
-  testWidgets('gönderim sonrası davet listesine döner', (WidgetTester tester) async {
+  testWidgets('gönderim sonrası davet listesine döner',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -187,7 +202,8 @@ void main() {
                   })
                 : jsonResponse(
                     200,
-                    paginated(<Map<String, dynamic>>[invitationFixture(id: 99)], 1),
+                    paginated(
+                        <Map<String, dynamic>>[invitationFixture(id: 99)], 1,),
                   ),
           ),
         ),
@@ -228,7 +244,8 @@ void main() {
     );
     await openForm(tester);
 
-    await tester.enterText(find.byKey(const Key('invitation-email')), 'gecersiz');
+    await tester.enterText(
+        find.byKey(const Key('invitation-email')), 'gecersiz',);
     await tester.tap(find.widgetWithText(FilledButton, 'Gönder'));
     await settle(tester, advance: const Duration(milliseconds: 16));
 
@@ -256,7 +273,8 @@ void main() {
     );
     await openForm(tester);
 
-    await tester.enterText(find.byKey(const Key('invitation-email')), 'uye@flowtiger.test');
+    await tester.enterText(
+        find.byKey(const Key('invitation-email')), 'uye@flowtiger.test',);
     await tester.tap(find.widgetWithText(FilledButton, 'Gönder'));
     await settle(tester, advance: const Duration(milliseconds: 16));
 
@@ -281,11 +299,13 @@ void main() {
     );
     await openForm(tester);
 
-    await tester.enterText(find.byKey(const Key('invitation-email')), 'yeni@flowtiger.test');
+    await tester.enterText(
+        find.byKey(const Key('invitation-email')), 'yeni@flowtiger.test',);
     await tester.tap(find.widgetWithText(FilledButton, 'Gönder'));
     await settle(tester, advance: const Duration(milliseconds: 16));
 
-    expect(find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'), findsOneWidget);
+    expect(find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'),
+        findsOneWidget,);
     expect(find.textContaining('This action is unauthorized.'), findsNothing);
   });
 }

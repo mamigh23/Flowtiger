@@ -1,0 +1,54 @@
+name: android-mobile-ci
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'mobil/**'
+      - '.github/workflows/mobile-ci.yml'
+  pull_request:
+    paths:
+      - 'mobil/**'
+      - '.github/workflows/mobile-ci.yml'
+
+concurrency:
+  group: android-mobile-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Flutter tests and Android debug build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      - name: Install locked packages
+        working-directory: mobil
+        run: flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        working-directory: mobil
+        run: flutter analyze
+
+      - name: Test
+        working-directory: mobil
+        run: flutter test --reporter expanded
+
+      - name: Build Android debug APK
+        working-directory: mobil
+        run: flutter build apk --debug

@@ -15,20 +15,34 @@ import 'harness.dart';
 /// Ama bu bilgi İSTEMCİDE KARAR VERİLMEZ: arayüz rolüne bakıp isteği
 /// engellemez, isteği yapar ve backend 403 dönerse açıklar.
 void main() {
-  Map<String, ApiRoute> sessionRoutes({String role = 'owner'}) => <String, ApiRoute>{
-        '/me': (_) => jsonResponse(200, <String, dynamic>{'data': userFixture()}),
+  Map<String, ApiRoute> sessionRoutes({String role = 'owner'}) =>
+      <String, ApiRoute>{
+        '/me': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': userFixture()}),
         '/companies': (_) => jsonResponse(200, <String, dynamic>{
               'data': <Map<String, dynamic>>[companyFixture(role: role)],
               'meta': <String, dynamic>{'active_company_id': 7},
             }),
-        '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/customers': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/audit-logs': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
       };
 
   final List<Map<String, dynamic>> threeMembers = <Map<String, dynamic>>[
     memberFixture(),
-    memberFixture(id: 22, name: 'Mert Demir', email: 'mert@flowtiger.test', role: 'member'),
-    memberFixture(id: 23, name: 'Elif Şahin', email: 'elif@flowtiger.test', role: 'member'),
+    memberFixture(
+      id: 22,
+      name: 'Mert Demir',
+      email: 'mert@flowtiger.test',
+      role: 'member',
+    ),
+    memberFixture(
+      id: 23,
+      name: 'Elif Şahin',
+      email: 'elif@flowtiger.test',
+      role: 'member',
+    ),
   ];
 
   /// Liste isteği mi, yoksa panelin sayım isteği mi?
@@ -43,11 +57,14 @@ void main() {
   /// Ekip sekmesine geçer.
   Future<void> openTeam(WidgetTester tester) async {
     await settle(tester);
-    await tester.tap(find.text('Ekip'));
+    await tester.tap(find.text('Diğer'));
+    await settle(tester);
+    await tester.tap(find.text('Ekip yönetimi'));
     await settle(tester);
   }
 
-  testWidgets('üyeleri ad, e-posta ve rolle listeler', (WidgetTester tester) async {
+  testWidgets('üyeleri ad, e-posta ve rolle listeler',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -95,7 +112,11 @@ void main() {
                 200,
                 paginated(
                   <Map<String, dynamic>>[
-                    memberFixture(id: 24, name: 'Rolsüz Üye', includeRole: false),
+                    memberFixture(
+                      id: 24,
+                      name: 'Rolsüz Üye',
+                      includeRole: false,
+                    ),
                   ],
                   1,
                 ),
@@ -123,18 +144,22 @@ void main() {
     await openTeam(tester);
 
     expect(
-      recorder.paths.any((String url) => url.contains('/members?') && url.contains('page=1')),
+      recorder.paths.any(
+        (String url) => url.contains('/members?') && url.contains('page=1'),
+      ),
       isTrue,
     );
   });
 
-  testWidgets('liste boş dönerse boş durum gösterir', (WidgetTester tester) async {
+  testWidgets('liste boş dönerse boş durum gösterir',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
@@ -160,7 +185,10 @@ void main() {
 
             attempt += 1;
             return attempt == 1
-                ? jsonResponse(500, <String, dynamic>{'message': 'Server Error'})
+                ? jsonResponse(
+                    500,
+                    <String, dynamic>{'message': 'Server Error'},
+                  )
                 : jsonResponse(200, paginated(threeMembers, 3));
           },
         }),
@@ -186,14 +214,19 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(role: 'member'),
-          '/members': (_) =>
-              jsonResponse(403, <String, dynamic>{'message': 'This action is unauthorized.'}),
+          '/members': (_) => jsonResponse(
+                403,
+                <String, dynamic>{'message': 'This action is unauthorized.'},
+              ),
         }),
       ),
     );
     await openTeam(tester);
 
-    expect(find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'), findsOneWidget);
+    expect(
+      find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'),
+      findsOneWidget,
+    );
     // Backend'in ham İngilizce metni kullanıcıya gösterilmez.
     expect(find.textContaining('This action is unauthorized.'), findsNothing);
   });
@@ -204,8 +237,10 @@ void main() {
     final RecordingHandler recorder = RecordingHandler(
       routes(<String, ApiRoute>{
         ...sessionRoutes(role: 'member'),
-        '/members': (_) =>
-            jsonResponse(403, <String, dynamic>{'message': 'This action is unauthorized.'}),
+        '/members': (_) => jsonResponse(
+              403,
+              <String, dynamic>{'message': 'This action is unauthorized.'},
+            ),
       }),
     );
 
@@ -215,14 +250,17 @@ void main() {
     await openTeam(tester);
 
     expect(
-      recorder.paths.any((String url) => url.contains('/members?') && url.contains('page=')),
+      recorder.paths.any(
+        (String url) => url.contains('/members?') && url.contains('page='),
+      ),
       isTrue,
       reason: 'rol member diye istek engellenmemeli',
     );
   });
 
   testWidgets('401 durumunda oturumu kapatır', (WidgetTester tester) async {
-    final InMemoryTokenStorage storage = await signedInStorage('artik-gecersiz');
+    final InMemoryTokenStorage storage =
+        await signedInStorage('artik-gecersiz');
 
     await tester.pumpWidget(
       appWith(
@@ -230,7 +268,10 @@ void main() {
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
           '/members': (http.Request request) => isListRequest(request)
-              ? jsonResponse(401, <String, dynamic>{'message': 'Unauthenticated.'})
+              ? jsonResponse(
+                  401,
+                  <String, dynamic>{'message': 'Unauthenticated.'},
+                )
               : jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
@@ -243,7 +284,8 @@ void main() {
 
   // ------------------------------------------------------------ sayfalama
 
-  testWidgets('tek sayfa varsa sayfalama göstermez', (WidgetTester tester) async {
+  testWidgets('tek sayfa varsa sayfalama göstermez',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -266,8 +308,10 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/members': (_) =>
-              jsonResponse(200, paginated(threeMembers, 40, currentPage: 1, lastPage: 3)),
+          '/members': (_) => jsonResponse(
+                200,
+                paginated(threeMembers, 40, currentPage: 1, lastPage: 3),
+              ),
         }),
       ),
     );
@@ -287,7 +331,11 @@ void main() {
   testWidgets('sonraki sayfaya geçince page=2 ister ve o içeriği gösterir',
       (WidgetTester tester) async {
     final List<Map<String, dynamic>> secondPage = <Map<String, dynamic>>[
-      memberFixture(id: 31, name: 'İkinci Sayfa Üyesi', email: 'ikinci@flowtiger.test'),
+      memberFixture(
+        id: 31,
+        name: 'İkinci Sayfa Üyesi',
+        email: 'ikinci@flowtiger.test',
+      ),
     ];
 
     final RecordingHandler recorder = RecordingHandler(
@@ -320,19 +368,24 @@ void main() {
     expect(find.text('İkinci Sayfa Üyesi'), findsOneWidget);
     expect(find.text('Elif Şahin'), findsNothing);
     expect(
-      recorder.paths.any((String url) => url.contains('/members?') && url.contains('page=2')),
+      recorder.paths.any(
+        (String url) => url.contains('/members?') && url.contains('page=2'),
+      ),
       isTrue,
     );
   });
 
-  testWidgets('son sayfada sonraki düğmesi kapalıdır', (WidgetTester tester) async {
+  testWidgets('son sayfada sonraki düğmesi kapalıdır',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/members': (_) =>
-              jsonResponse(200, paginated(threeMembers, 40, currentPage: 3, lastPage: 3)),
+          '/members': (_) => jsonResponse(
+                200,
+                paginated(threeMembers, 40, currentPage: 3, lastPage: 3),
+              ),
         }),
       ),
     );

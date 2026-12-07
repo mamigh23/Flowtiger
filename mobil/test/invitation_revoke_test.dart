@@ -18,24 +18,30 @@ import 'harness.dart';
 /// değişebilir. Karar backend'e ait, 410 da onun cevabı.
 void main() {
   Map<String, ApiRoute> sessionRoutes() => <String, ApiRoute>{
-        '/me': (_) => jsonResponse(200, <String, dynamic>{'data': userFixture()}),
+        '/me': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': userFixture()}),
         '/companies': (_) => jsonResponse(200, <String, dynamic>{
               'data': <Map<String, dynamic>>[companyFixture()],
               'meta': <String, dynamic>{'active_company_id': 7},
             }),
-        '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/customers': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/audit-logs': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
       };
 
   final Map<String, dynamic> pending = invitationFixture(id: 41);
-  final Map<String, dynamic> accepted =
-      invitationFixture(id: 42, email: 'b***@flowtiger.test', status: 'accepted');
+  final Map<String, dynamic> accepted = invitationFixture(
+      id: 42, email: 'b***@flowtiger.test', status: 'accepted',);
 
   Future<void> openInvitations(WidgetTester tester) async {
     await settle(tester);
-    await tester.tap(find.text('Davetler'));
+    await tester.tap(find.text('Diğer'));
     await settle(tester);
+    await tester.tap(find.text('Davetler'));
+    await settle(tester, advance: const Duration(milliseconds: 16));
   }
 
   Future<void> tapRevoke(WidgetTester tester) async {
@@ -44,7 +50,8 @@ void main() {
   }
 
   Iterable<http.Request> deletesOf(RecordingHandler recorder) =>
-      recorder.requests.where((http.Request request) => request.method == 'DELETE');
+      recorder.requests
+          .where((http.Request request) => request.method == 'DELETE');
 
   testWidgets('iptal onay ister ve onaysız istek göndermez',
       (WidgetTester tester) async {
@@ -80,13 +87,16 @@ void main() {
             revoked = true;
             return http.Response('', 204);
           }
-          return jsonResponse(404, <String, dynamic>{'message': 'Beklenmeyen çağrı'});
+          return jsonResponse(
+              404, <String, dynamic>{'message': 'Beklenmeyen çağrı'},);
         },
         '/invitations': (_) => jsonResponse(
               200,
               paginated(
                 <Map<String, dynamic>>[
-                  revoked ? invitationFixture(id: 41, status: 'revoked') : pending,
+                  revoked
+                      ? invitationFixture(id: 41, status: 'revoked')
+                      : pending,
                 ],
                 1,
               ),
@@ -108,13 +118,15 @@ void main() {
 
     expect(
       deletesOf(recorder)
-          .where((http.Request request) => request.url.path.endsWith('/invitations/41'))
+          .where((http.Request request) =>
+              request.url.path.endsWith('/invitations/41'),)
           .length,
       1,
     );
   });
 
-  testWidgets('vazgeçilirse iptal isteği göndermez', (WidgetTester tester) async {
+  testWidgets('vazgeçilirse iptal isteği göndermez',
+      (WidgetTester tester) async {
     final RecordingHandler recorder = RecordingHandler(
       routes(<String, ApiRoute>{
         ...sessionRoutes(),
@@ -171,14 +183,16 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/invitations/$id': (http.Request request) => request.method == 'DELETE'
-              ? jsonResponse(410, <String, dynamic>{
-                  'message': backendMessage,
-                  'code': code,
-                })
-              : jsonResponse(404, <String, dynamic>{'message': 'Beklenmeyen çağrı'}),
-          '/invitations': (_) =>
-              jsonResponse(200, paginated(<Map<String, dynamic>>[invitation], 1)),
+          '/invitations/$id': (http.Request request) =>
+              request.method == 'DELETE'
+                  ? jsonResponse(410, <String, dynamic>{
+                      'message': backendMessage,
+                      'code': code,
+                    })
+                  : jsonResponse(
+                      404, <String, dynamic>{'message': 'Beklenmeyen çağrı'},),
+          '/invitations': (_) => jsonResponse(
+              200, paginated(<Map<String, dynamic>>[invitation], 1),),
         }),
       ),
     );
@@ -230,18 +244,21 @@ void main() {
     );
   });
 
-  testWidgets('404 durumunda davet bulunamadı der', (WidgetTester tester) async {
+  testWidgets('404 durumunda davet bulunamadı der',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/invitations/41': (http.Request request) => request.method == 'DELETE'
-              ? jsonResponse(404, <String, dynamic>{
-                  'message': 'Davet bulunamadı.',
-                  'code': 'invitation_not_found',
-                })
-              : jsonResponse(404, <String, dynamic>{'message': 'Beklenmeyen çağrı'}),
+          '/invitations/41': (http.Request request) =>
+              request.method == 'DELETE'
+                  ? jsonResponse(404, <String, dynamic>{
+                      'message': 'Davet bulunamadı.',
+                      'code': 'invitation_not_found',
+                    })
+                  : jsonResponse(
+                      404, <String, dynamic>{'message': 'Beklenmeyen çağrı'},),
           '/invitations': (_) =>
               jsonResponse(200, paginated(<Map<String, dynamic>>[pending], 1)),
         }),
@@ -264,9 +281,12 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/invitations/41': (http.Request request) => request.method == 'DELETE'
-              ? jsonResponse(403, <String, dynamic>{'message': 'This action is unauthorized.'})
-              : jsonResponse(404, <String, dynamic>{'message': 'Beklenmeyen çağrı'}),
+          '/invitations/41': (http.Request request) => request.method ==
+                  'DELETE'
+              ? jsonResponse(403,
+                  <String, dynamic>{'message': 'This action is unauthorized.'},)
+              : jsonResponse(
+                  404, <String, dynamic>{'message': 'Beklenmeyen çağrı'},),
           '/invitations': (_) =>
               jsonResponse(200, paginated(<Map<String, dynamic>>[pending], 1)),
         }),
@@ -278,7 +298,8 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Evet, iptal et'));
     await settle(tester);
 
-    expect(find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'), findsOneWidget);
+    expect(find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'),
+        findsOneWidget,);
     expect(find.textContaining('This action is unauthorized.'), findsNothing);
   });
 }

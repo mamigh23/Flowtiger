@@ -53,13 +53,15 @@ class FtErrorState extends StatelessWidget {
 }
 
 class FtCard extends StatelessWidget {
-  const FtCard({required this.child, super.key});
+  const FtCard({required this.child, this.color, super.key});
 
   final Widget child;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Card(
         elevation: 0,
+        color: color,
         shape: RoundedRectangleBorder(
           side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
           borderRadius: BorderRadius.circular(FtTokens.radiusLg),

@@ -41,14 +41,18 @@ void main() {
   bool isListRequest(http.Request request) =>
       request.url.queryParameters.containsKey('page');
 
-  Map<String, ApiRoute> sessionRoutes({String role = 'owner'}) => <String, ApiRoute>{
-        '/me': (_) => jsonResponse(200, <String, dynamic>{'data': userFixture()}),
+  Map<String, ApiRoute> sessionRoutes({String role = 'owner'}) =>
+      <String, ApiRoute>{
+        '/me': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': userFixture()}),
         '/companies': (_) => jsonResponse(200, <String, dynamic>{
               'data': <Map<String, dynamic>>[companyFixture(role: role)],
               'meta': <String, dynamic>{'active_company_id': 7},
             }),
-        '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/customers': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
       };
 
   /// Aktörleri BİLEREK farklı: aynı ad iki satırda görünürse
@@ -58,7 +62,10 @@ void main() {
       id: 100,
       actorId: 21,
       actorName: 'Ada Lovelace',
-      newValues: <String, dynamic>{'name': 'Zeynep Kaya', 'phone': '05551112233'},
+      newValues: <String, dynamic>{
+        'name': 'Zeynep Kaya',
+        'phone': '05551112233',
+      },
       ipAddress: '198.51.100.4',
     ),
     auditLogFixture(
@@ -84,14 +91,16 @@ void main() {
     ),
   ];
 
-  /// Panel → Profil → Denetim Geçmişi.
+  /// Bugün → Diğer → Hesap ve ayarlar → Denetim Geçmişi.
   ///
   /// `advance` YALNIZCA push sonrası verilir: MaterialPageRoute animasyonu
   /// zaman geçmeden tamamlanmaz ve eski ekran ağaçta asılı kalır.
   Future<void> openAudit(WidgetTester tester) async {
     await settle(tester);
-    await tester.tap(find.text('Profil'));
+    await tester.tap(find.text('Diğer'));
     await settle(tester);
+    await tester.tap(find.text('Hesap ve ayarlar'));
+    await settle(tester, advance: const Duration(milliseconds: 16));
     await tester.tap(find.text('Denetim Geçmişi'));
     await settle(tester, advance: const Duration(milliseconds: 16));
   }
@@ -99,7 +108,8 @@ void main() {
   // ------------------------------------------------------------- gezinme
 
   /// REGRESYON: alt gezinme çubuğu BEŞ sekmede kalır.
-  testWidgets('denetim alt gezinme sekmesi olarak eklenmez', (WidgetTester tester) async {
+  testWidgets('denetim alt gezinme sekmesi olarak eklenmez',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -111,17 +121,18 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.text('Panel'), findsOneWidget);
+    expect(find.text('Bugün'), findsOneWidget);
     expect(find.text('Müşteriler'), findsOneWidget);
-    expect(find.text('Ekip'), findsOneWidget);
-    expect(find.text('Davetler'), findsOneWidget);
-    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Finans'), findsOneWidget);
+    expect(find.text('Görevler'), findsOneWidget);
+    expect(find.text('Diğer'), findsOneWidget);
 
     expect(find.text('Denetim'), findsNothing);
     expect(find.text('Denetim Geçmişi'), findsNothing);
   });
 
-  testWidgets('profil içinden denetim geçmişi açılır', (WidgetTester tester) async {
+  testWidgets('profil içinden denetim geçmişi açılır',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -139,7 +150,8 @@ void main() {
 
   // --------------------------------------------------------------- liste
 
-  testWidgets('kayıtları eylem, aktör ve IP ile listeler', (WidgetTester tester) async {
+  testWidgets('kayıtları eylem, aktör ve IP ile listeler',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -163,7 +175,8 @@ void main() {
 
   /// Tanınmayan kod UYDURULMAZ. Backend enum'a yeni bir değer eklediğinde
   /// kullanıcı ham kodu görür; boş bir satır ya da yanlış bir metin değil.
-  testWidgets('tanınmayan eylem kodunu ham hâliyle gösterir', (WidgetTester tester) async {
+  testWidgets('tanınmayan eylem kodunu ham hâliyle gösterir',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -199,7 +212,9 @@ void main() {
           '/audit-logs': (_) => jsonResponse(
                 200,
                 paginated(
-                  <Map<String, dynamic>>[auditLogFixture(id: 201, includeActor: false)],
+                  <Map<String, dynamic>>[
+                    auditLogFixture(id: 201, includeActor: false),
+                  ],
                   1,
                 ),
               ),
@@ -256,7 +271,8 @@ void main() {
   /// Backend zaten göndermiyor. Yine de sabitleniyor: çok kiracılı bir
   /// üründe iç tenant kimliğini ekrana basmak, kullanıcıya hiçbir şey
   /// anlatmayan bir iç yapı sızıntısıdır.
-  testWidgets('company_id yanıtta olsa bile gösterilmez', (WidgetTester tester) async {
+  testWidgets('company_id yanıtta olsa bile gösterilmez',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -268,7 +284,10 @@ void main() {
                   <Map<String, dynamic>>[
                     auditLogFixture(
                       id: 203,
-                      extra: <String, dynamic>{'company_id': 4242, 'user_agent': 'curl/8.4'},
+                      extra: <String, dynamic>{
+                        'company_id': 4242,
+                        'user_agent': 'curl/8.4',
+                      },
                     ),
                   ],
                   1,
@@ -284,7 +303,8 @@ void main() {
     expect(find.textContaining('curl/8.4'), findsNothing);
   });
 
-  testWidgets('IP boşsa belirsizlik işareti gösterir', (WidgetTester tester) async {
+  testWidgets('IP boşsa belirsizlik işareti gösterir',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -293,7 +313,9 @@ void main() {
           '/audit-logs': (_) => jsonResponse(
                 200,
                 paginated(
-                  <Map<String, dynamic>>[auditLogFixture(id: 204, ipAddress: null)],
+                  <Map<String, dynamic>>[
+                    auditLogFixture(id: 204, ipAddress: null),
+                  ],
                   1,
                 ),
               ),
@@ -336,7 +358,8 @@ void main() {
     expect(find.textContaining('2026-08-16T09:15:00Z'), findsNothing);
   });
 
-  testWidgets('created_at boşsa belirsizlik işareti gösterir', (WidgetTester tester) async {
+  testWidgets('created_at boşsa belirsizlik işareti gösterir',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -345,7 +368,9 @@ void main() {
           '/audit-logs': (_) => jsonResponse(
                 200,
                 paginated(
-                  <Map<String, dynamic>>[auditLogFixture(id: 206, createdAt: null)],
+                  <Map<String, dynamic>>[
+                    auditLogFixture(id: 206, createdAt: null),
+                  ],
                   1,
                 ),
               ),
@@ -439,14 +464,16 @@ void main() {
     final Completer<http.Response> gate = Completer<http.Response>();
     final http.Response Function(http.Request) base = routes(<String, ApiRoute>{
       ...sessionRoutes(),
-      '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+      '/audit-logs': (_) =>
+          jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
     });
 
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         asyncHandler: (http.Request request) {
-          if (request.url.path.endsWith('/audit-logs') && isListRequest(request)) {
+          if (request.url.path.endsWith('/audit-logs') &&
+              isListRequest(request)) {
             return gate.future;
           }
           return Future<http.Response>.value(base(request));
@@ -465,13 +492,15 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
-  testWidgets('hiç kayıt yokken boş durum gösterir', (WidgetTester tester) async {
+  testWidgets('hiç kayıt yokken boş durum gösterir',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/audit-logs': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
@@ -497,7 +526,10 @@ void main() {
 
             attempt += 1;
             return attempt == 1
-                ? jsonResponse(500, <String, dynamic>{'message': 'Server Error'})
+                ? jsonResponse(
+                    500,
+                    <String, dynamic>{'message': 'Server Error'},
+                  )
                 : jsonResponse(200, paginated(threeLogs, 3));
           },
         }),
@@ -524,14 +556,19 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(role: 'member'),
-          '/audit-logs': (_) =>
-              jsonResponse(403, <String, dynamic>{'message': 'This action is unauthorized.'}),
+          '/audit-logs': (_) => jsonResponse(
+                403,
+                <String, dynamic>{'message': 'This action is unauthorized.'},
+              ),
         }),
       ),
     );
     await openAudit(tester);
 
-    expect(find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'), findsOneWidget);
+    expect(
+      find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'),
+      findsOneWidget,
+    );
     // Backend'in ham İngilizce metni kullanıcıya gösterilmez.
     expect(find.textContaining('This action is unauthorized.'), findsNothing);
   });
@@ -544,8 +581,10 @@ void main() {
     final RecordingHandler recorder = RecordingHandler(
       routes(<String, ApiRoute>{
         ...sessionRoutes(role: 'member'),
-        '/audit-logs': (_) =>
-            jsonResponse(403, <String, dynamic>{'message': 'This action is unauthorized.'}),
+        '/audit-logs': (_) => jsonResponse(
+              403,
+              <String, dynamic>{'message': 'This action is unauthorized.'},
+            ),
       }),
     );
 
@@ -564,7 +603,8 @@ void main() {
   });
 
   testWidgets('401 durumunda oturumu kapatır', (WidgetTester tester) async {
-    final InMemoryTokenStorage storage = await signedInStorage('artik-gecersiz');
+    final InMemoryTokenStorage storage =
+        await signedInStorage('artik-gecersiz');
 
     await tester.pumpWidget(
       appWith(
@@ -572,7 +612,10 @@ void main() {
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
           '/audit-logs': (http.Request request) => isListRequest(request)
-              ? jsonResponse(401, <String, dynamic>{'message': 'Unauthenticated.'})
+              ? jsonResponse(
+                  401,
+                  <String, dynamic>{'message': 'Unauthenticated.'},
+                )
               : jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
@@ -606,13 +649,17 @@ void main() {
     );
     await openAudit(tester);
 
-    expect(find.textContaining('Sayfa boyutu en fazla 100 olabilir.'), findsOneWidget);
+    expect(
+      find.textContaining('Sayfa boyutu en fazla 100 olabilir.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Beklenmedik bir hata'), findsNothing);
   });
 
   // ------------------------------------------------------------ sayfalama
 
-  testWidgets('tek sayfa varsa sayfalama göstermez', (WidgetTester tester) async {
+  testWidgets('tek sayfa varsa sayfalama göstermez',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -628,7 +675,8 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Sonraki'), findsNothing);
   });
 
-  testWidgets('birden çok sayfa varsa sayfa bilgisini gösterir', (WidgetTester tester) async {
+  testWidgets('birden çok sayfa varsa sayfa bilgisini gösterir',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -636,7 +684,13 @@ void main() {
           ...sessionRoutes(),
           '/audit-logs': (_) => jsonResponse(
                 200,
-                paginated(threeLogs, 45, currentPage: 1, lastPage: 3, perPage: 20),
+                paginated(
+                  threeLogs,
+                  45,
+                  currentPage: 1,
+                  lastPage: 3,
+                  perPage: 20,
+                ),
               ),
         }),
       ),
@@ -654,7 +708,8 @@ void main() {
     expect(next.onPressed, isNotNull);
   });
 
-  testWidgets('sonraki sayfaya geçince page=2 ister ve o sayfanın içeriğini gösterir',
+  testWidgets(
+      'sonraki sayfaya geçince page=2 ister ve o sayfanın içeriğini gösterir',
       (WidgetTester tester) async {
     final RecordingHandler recorder = RecordingHandler(
       routes(<String, ApiRoute>{
@@ -705,7 +760,8 @@ void main() {
     );
   });
 
-  testWidgets('son sayfada sonraki düğmesi kapalıdır', (WidgetTester tester) async {
+  testWidgets('son sayfada sonraki düğmesi kapalıdır',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
@@ -713,7 +769,13 @@ void main() {
           ...sessionRoutes(),
           '/audit-logs': (_) => jsonResponse(
                 200,
-                paginated(threeLogs, 45, currentPage: 3, lastPage: 3, perPage: 20),
+                paginated(
+                  threeLogs,
+                  45,
+                  currentPage: 3,
+                  lastPage: 3,
+                  perPage: 20,
+                ),
               ),
         }),
       ),

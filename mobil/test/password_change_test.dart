@@ -60,11 +60,13 @@ void main() {
     return matching.isEmpty ? null : jsonDecode(matching.first.body);
   }
 
-  /// Panel → Profil → Parola değiştir.
+  /// Bugün → Diğer → Hesap ve ayarlar → Parola değiştir.
   Future<void> openPassword(WidgetTester tester) async {
     await settle(tester);
-    await tester.tap(find.text('Profil'));
+    await tester.tap(find.text('Diğer'));
     await settle(tester);
+    await tester.tap(find.text('Hesap ve ayarlar'));
+    await settle(tester, advance: const Duration(milliseconds: 16));
     await tester.tap(find.text('Parola değiştir'));
     await settle(tester, advance: const Duration(milliseconds: 16));
   }

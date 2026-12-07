@@ -118,8 +118,10 @@ void main() {
       ),
     );
     await settle(tester);
-    await tester.tap(find.text('Profil'));
+    await tester.tap(find.text('Diğer'));
     await settle(tester);
+    await tester.tap(find.text('Hesap ve ayarlar'));
+    await settle(tester, advance: const Duration(milliseconds: 16));
     await tester.tap(find.text('Hesap bilgileri'));
     await settle(tester, advance: const Duration(milliseconds: 50));
     await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));

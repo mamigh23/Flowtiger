@@ -8,8 +8,9 @@ import '../companies/company_controller.dart';
 import '../companies/company_select_screen.dart' show roleLabel;
 import '../customers/customers_screen.dart';
 import '../dashboard/dashboard_screen.dart';
-import '../invitations/invitations_screen.dart';
-import '../team/members_screen.dart';
+import '../finance/finance_screen.dart';
+import '../tasks/tasks_screen.dart';
+import '../profile/profile_more_screen.dart';
 
 /// Aktif şirketi olan kullanıcının kabuğu.
 ///
@@ -69,29 +70,29 @@ class _AppShellState extends ConsumerState<AppShell> {
         onDestinationSelected: (int value) => setState(() => _index = value),
         destinations: const <NavigationDestination>[
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Panel',
+            icon: Icon(Icons.today_outlined),
+            selectedIcon: Icon(Icons.today),
+            label: 'Bugün',
           ),
           NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
+            icon: Icon(Icons.task_alt_outlined),
+            selectedIcon: Icon(Icons.task_alt),
+            label: 'Görevler',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.business_outlined),
+            selectedIcon: Icon(Icons.business),
             label: 'Müşteriler',
           ),
           NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups),
-            label: 'Ekip',
+            icon: Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: Icon(Icons.account_balance_wallet),
+            label: 'Finans',
           ),
           NavigationDestination(
-            icon: Icon(Icons.mail_outline),
-            selectedIcon: Icon(Icons.mail),
-            label: 'Davetler',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
+            icon: Icon(Icons.more_horiz),
+            selectedIcon: Icon(Icons.more_horiz),
+            label: 'Diğer',
           ),
         ],
       ),
@@ -109,10 +110,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// kullanılmayan bir yer tutucu, bir sonraki fazda "burada ne vardı?"
   /// sorusunu doğuran ölü koda dönüşürdü.
   Widget _section(int index) => switch (index) {
-        1 => const CustomersScreen(),
-        2 => const MembersScreen(),
-        3 => const InvitationsScreen(),
-        4 => const ProfileSection(),
+        1 => const TasksScreen(),
+        2 => const CustomersScreen(),
+        3 => const FinanceScreen(),
+        4 => const ProfileMoreScreen(),
         _ => const DashboardScreen(),
       };
 }

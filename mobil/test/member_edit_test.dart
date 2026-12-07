@@ -17,13 +17,16 @@ import 'harness.dart';
 /// özenle ayırdığı iki işlemi istemcide yeniden birleştirmek olurdu.
 void main() {
   Map<String, ApiRoute> sessionRoutes() => <String, ApiRoute>{
-        '/me': (_) => jsonResponse(200, <String, dynamic>{'data': userFixture()}),
+        '/me': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': userFixture()}),
         '/companies': (_) => jsonResponse(200, <String, dynamic>{
               'data': <Map<String, dynamic>>[companyFixture()],
               'meta': <String, dynamic>{'active_company_id': 7},
             }),
-        '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/customers': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/audit-logs': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
       };
 
   final Map<String, dynamic> member = memberFixture(
@@ -34,15 +37,17 @@ void main() {
   );
 
   Object? putBody(RecordingHandler recorder) {
-    final Iterable<http.Request> matching =
-        recorder.requests.where((http.Request request) => request.method == 'PUT');
+    final Iterable<http.Request> matching = recorder.requests
+        .where((http.Request request) => request.method == 'PUT');
     return matching.isEmpty ? null : jsonDecode(matching.first.body);
   }
 
   /// Ekip → üye detayı → düzenleme.
   Future<void> openEdit(WidgetTester tester) async {
     await settle(tester);
-    await tester.tap(find.text('Ekip'));
+    await tester.tap(find.text('Diğer'));
+    await settle(tester);
+    await tester.tap(find.text('Ekip yönetimi'));
     await settle(tester);
     await tester.tap(find.text('Mert Demir'));
     await settle(tester, advance: const Duration(milliseconds: 16));
@@ -50,25 +55,32 @@ void main() {
     await settle(tester, advance: const Duration(milliseconds: 16));
   }
 
-  Map<String, ApiRoute> detailRoutes(ApiRoute memberRoute) => <String, ApiRoute>{
+  Map<String, ApiRoute> detailRoutes(ApiRoute memberRoute) =>
+      <String, ApiRoute>{
         ...sessionRoutes(),
         '/members/22': memberRoute,
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
       };
 
-  testWidgets('mevcut ad ve e-postayı forma doldurur', (WidgetTester tester) async {
+  testWidgets('mevcut ad ve e-postayı forma doldurur',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         handler: routes(
-          detailRoutes((_) => jsonResponse(200, <String, dynamic>{'data': member})),
+          detailRoutes(
+            (_) => jsonResponse(200, <String, dynamic>{'data': member}),
+          ),
         ),
       ),
     );
     await openEdit(tester);
 
-    final TextField name = tester.widget<TextField>(find.byKey(const Key('member-name')));
-    final TextField email = tester.widget<TextField>(find.byKey(const Key('member-email')));
+    final TextField name =
+        tester.widget<TextField>(find.byKey(const Key('member-name')));
+    final TextField email =
+        tester.widget<TextField>(find.byKey(const Key('member-email')));
 
     expect(name.controller?.text, 'Mert Demir');
     expect(email.controller?.text, 'mert@flowtiger.test');
@@ -80,7 +92,9 @@ void main() {
       appWith(
         storage: await signedInStorage(),
         handler: routes(
-          detailRoutes((_) => jsonResponse(200, <String, dynamic>{'data': member})),
+          detailRoutes(
+            (_) => jsonResponse(200, <String, dynamic>{'data': member}),
+          ),
         ),
       ),
     );
@@ -98,7 +112,11 @@ void main() {
         detailRoutes(
           (http.Request request) => request.method == 'PUT'
               ? jsonResponse(200, <String, dynamic>{
-                  'data': memberFixture(id: 22, name: 'Mert Demir-Kaya', role: 'member'),
+                  'data': memberFixture(
+                    id: 22,
+                    name: 'Mert Demir-Kaya',
+                    role: 'member',
+                  ),
                 })
               : jsonResponse(200, <String, dynamic>{'data': member}),
         ),
@@ -110,11 +128,15 @@ void main() {
     );
     await openEdit(tester);
 
-    await tester.enterText(find.byKey(const Key('member-name')), 'Mert Demir-Kaya');
+    await tester.enterText(
+      find.byKey(const Key('member-name')),
+      'Mert Demir-Kaya',
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
     await settle(tester, advance: const Duration(milliseconds: 16));
 
-    final Map<String, dynamic> body = putBody(recorder)! as Map<String, dynamic>;
+    final Map<String, dynamic> body =
+        putBody(recorder)! as Map<String, dynamic>;
     final List<String> keys = body.keys.toList()..sort();
 
     expect(keys, <String>['email', 'name']);
@@ -161,7 +183,11 @@ void main() {
         handler: routes(
           detailRoutes(
             (_) => jsonResponse(200, <String, dynamic>{
-              'data': memberFixture(id: 22, name: 'Güncellenmiş Ad', role: 'member'),
+              'data': memberFixture(
+                id: 22,
+                name: 'Güncellenmiş Ad',
+                role: 'member',
+              ),
             }),
           ),
         ),
@@ -185,7 +211,9 @@ void main() {
         handler: routes(
           detailRoutes(
             (http.Request request) => request.method == 'PUT'
-                ? jsonResponse(403, <String, dynamic>{'message': 'This action is unauthorized.'})
+                ? jsonResponse(403, <String, dynamic>{
+                    'message': 'This action is unauthorized.',
+                  })
                 : jsonResponse(200, <String, dynamic>{'data': member}),
           ),
         ),
@@ -196,7 +224,10 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
     await settle(tester, advance: const Duration(milliseconds: 16));
 
-    expect(find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'), findsOneWidget);
+    expect(
+      find.text('Bu bölüm yalnızca şirket sahiplerine açıktır.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('This action is unauthorized.'), findsNothing);
   });
 }

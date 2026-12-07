@@ -19,13 +19,16 @@ import 'harness.dart';
 ///        açık" DEĞİL; zaten owner, aksi hâlde bu ekranı göremezdi.
 void main() {
   Map<String, ApiRoute> sessionRoutes() => <String, ApiRoute>{
-        '/me': (_) => jsonResponse(200, <String, dynamic>{'data': userFixture()}),
+        '/me': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': userFixture()}),
         '/companies': (_) => jsonResponse(200, <String, dynamic>{
               'data': <Map<String, dynamic>>[companyFixture()],
               'meta': <String, dynamic>{'active_company_id': 7},
             }),
-        '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-        '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/customers': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/audit-logs': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
       };
 
   final Map<String, dynamic> member = memberFixture(
@@ -36,15 +39,20 @@ void main() {
   );
 
   Object? bodyOf(RecordingHandler recorder, String method) {
-    final Iterable<http.Request> matching =
-        recorder.requests.where((http.Request request) => request.method == method);
+    final Iterable<http.Request> matching = recorder.requests
+        .where((http.Request request) => request.method == method);
     return matching.isEmpty ? null : jsonDecode(matching.first.body);
   }
 
   /// Ekip sekmesini açıp üyenin detayına girer.
-  Future<void> openDetail(WidgetTester tester, {String name = 'Mert Demir'}) async {
+  Future<void> openDetail(
+    WidgetTester tester, {
+    String name = 'Mert Demir',
+  }) async {
     await settle(tester);
-    await tester.tap(find.text('Ekip'));
+    await tester.tap(find.text('Diğer'));
+    await settle(tester);
+    await tester.tap(find.text('Ekip yönetimi'));
     await settle(tester);
     await tester.tap(find.text(name));
     await settle(tester, advance: const Duration(milliseconds: 16));
@@ -57,7 +65,8 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/members/22': (_) => jsonResponse(200, <String, dynamic>{'data': member}),
+          '/members/22': (_) =>
+              jsonResponse(200, <String, dynamic>{'data': member}),
           '/members': (_) =>
               jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
         }),
@@ -77,8 +86,10 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/members/22': (_) =>
-              jsonResponse(404, <String, dynamic>{'message': 'Kayıt bulunamadı.'}),
+          '/members/22': (_) => jsonResponse(
+                404,
+                <String, dynamic>{'message': 'Kayıt bulunamadı.'},
+              ),
           '/members': (_) =>
               jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
         }),
@@ -100,8 +111,10 @@ void main() {
         '/members/22/role': (_) => jsonResponse(200, <String, dynamic>{
               'data': memberFixture(id: 22, name: 'Mert Demir', role: 'owner'),
             }),
-        '/members/22': (_) => jsonResponse(200, <String, dynamic>{'data': member}),
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
+        '/members/22': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': member}),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
       }),
     );
 
@@ -117,7 +130,8 @@ void main() {
     expect(
       recorder.requests.any(
         (http.Request request) =>
-            request.method == 'PATCH' && request.url.path.endsWith('/members/22/role'),
+            request.method == 'PATCH' &&
+            request.url.path.endsWith('/members/22/role'),
       ),
       isTrue,
     );
@@ -141,7 +155,8 @@ void main() {
           '/members/22': (_) => jsonResponse(200, <String, dynamic>{
                 'data': memberFixture(id: 22, name: 'Mert Demir', role: role),
               }),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
         }),
       ),
     );
@@ -174,8 +189,10 @@ void main() {
                     "Bu işlem şirketi owner'sız bırakırdı. Önce başka bir üyeye owner rolü verin.",
                 'code': 'company_requires_an_owner',
               }),
-          '/members/21': (_) => jsonResponse(200, <String, dynamic>{'data': owner}),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[owner], 1)),
+          '/members/21': (_) =>
+              jsonResponse(200, <String, dynamic>{'data': owner}),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[owner], 1)),
         }),
       ),
     );
@@ -197,8 +214,10 @@ void main() {
     final RecordingHandler recorder = RecordingHandler(
       routes(<String, ApiRoute>{
         ...sessionRoutes(),
-        '/members/22': (_) => jsonResponse(200, <String, dynamic>{'data': member}),
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
+        '/members/22': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': member}),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
       }),
     );
 
@@ -210,10 +229,14 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Ekipten çıkar'));
     await settle(tester, advance: const Duration(milliseconds: 16));
 
-    expect(find.textContaining('Mert Demir ekipten çıkarılacak'), findsOneWidget);
+    expect(
+      find.textContaining('Mert Demir ekipten çıkarılacak'),
+      findsOneWidget,
+    );
 
     expect(
-      recorder.requests.where((http.Request request) => request.method == 'DELETE'),
+      recorder.requests
+          .where((http.Request request) => request.method == 'DELETE'),
       isEmpty,
     );
   });
@@ -253,25 +276,33 @@ void main() {
     await settle(tester, advance: const Duration(milliseconds: 16));
 
     expect(find.text('Ekipte görüntülenecek üye yok.'), findsOneWidget);
-    expect(find.text('E-posta'), findsNothing, reason: 'detay ekranı kapanmalı');
+    expect(
+      find.text('E-posta'),
+      findsNothing,
+      reason: 'detay ekranı kapanmalı',
+    );
 
     expect(
       recorder.requests
           .where(
             (http.Request request) =>
-                request.method == 'DELETE' && request.url.path.endsWith('/members/22'),
+                request.method == 'DELETE' &&
+                request.url.path.endsWith('/members/22'),
           )
           .length,
       1,
     );
   });
 
-  testWidgets('vazgeçilirse çıkarma isteği göndermez', (WidgetTester tester) async {
+  testWidgets('vazgeçilirse çıkarma isteği göndermez',
+      (WidgetTester tester) async {
     final RecordingHandler recorder = RecordingHandler(
       routes(<String, ApiRoute>{
         ...sessionRoutes(),
-        '/members/22': (_) => jsonResponse(200, <String, dynamic>{'data': member}),
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
+        '/members/22': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': member}),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[member], 1)),
       }),
     );
 
@@ -288,7 +319,8 @@ void main() {
 
     expect(find.textContaining('ekipten çıkarılacak'), findsNothing);
     expect(
-      recorder.requests.where((http.Request request) => request.method == 'DELETE'),
+      recorder.requests
+          .where((http.Request request) => request.method == 'DELETE'),
       isEmpty,
     );
   });
@@ -306,9 +338,13 @@ void main() {
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
           '/members/21': (http.Request request) => request.method == 'DELETE'
-              ? jsonResponse(403, <String, dynamic>{'message': 'This action is unauthorized.'})
+              ? jsonResponse(
+                  403,
+                  <String, dynamic>{'message': 'This action is unauthorized.'},
+                )
               : jsonResponse(200, <String, dynamic>{'data': self}),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[self], 1)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[self], 1)),
         }),
       ),
     );

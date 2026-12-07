@@ -12,6 +12,12 @@ import '../auth/auth_controller.dart';
 import '../companies/company_controller.dart';
 import '../profile/password_change_screen.dart';
 import '../profile/profile_edit_screen.dart';
+import '../tasks/task_controller.dart';
+import '../tasks/task_detail_screen.dart';
+import '../tasks/task_errors.dart';
+import '../tasks/task_form_screen.dart';
+import '../tasks/task_focus.dart';
+import '../tasks/tasks_screen.dart';
 import 'dashboard_controller.dart';
 
 /// Panel.
@@ -33,6 +39,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // build sırasında provider değiştirmek Riverpod'da hatadır.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(ref.read(dashboardControllerProvider.notifier).load());
+      unawaited(
+        ref.read(taskListControllerProvider.notifier).load(todayOnly: true),
+      );
     });
   }
 
@@ -41,11 +50,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final AuthState auth = ref.watch(authControllerProvider);
     final CompanyState companies = ref.watch(companyControllerProvider);
     final DashboardState data = ref.watch(dashboardControllerProvider);
+    final taskState = ref.watch(taskListControllerProvider);
 
     final Company? active = companies.activeCompany;
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(dashboardControllerProvider.notifier).load(),
+      onRefresh: () async {
+        await Future.wait<void>(<Future<void>>[
+          ref.read(dashboardControllerProvider.notifier).load(),
+          ref.read(taskListControllerProvider.notifier).load(todayOnly: true),
+        ]);
+      },
       child: ListView(
         padding: const EdgeInsets.all(FtTokens.space4),
         children: <Widget>[
@@ -57,7 +72,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           if (active != null)
             Text(active.name, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: FtTokens.space4),
-
+          _TodayTasks(
+            panel: taskState,
+            currentUserId: auth.user?.id ?? -1,
+          ),
+          const SizedBox(height: FtTokens.space4),
           Row(
             children: <Widget>[
               Expanded(
@@ -69,12 +88,174 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: FtTokens.space4),
           _RecentActivity(panel: data.recentActivity),
         ],
       ),
     );
+  }
+}
+
+class _TodayTasks extends ConsumerWidget {
+  const _TodayTasks({required this.panel, required this.currentUserId});
+
+  final TaskListState panel;
+  final int currentUserId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<Task> tasks = panel.tasks;
+    final Task? focusTask = nextPersonalTask(tasks, currentUserId);
+    final List<Task> personalTasks = personalTodayTasks(tasks, currentUserId);
+    final List<Task> otherPersonalTasks = personalTasks
+        .where((Task task) => task.id != focusTask?.id)
+        .take(3)
+        .toList(growable: false);
+    return FtCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Bugünkü planın',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              TextButton(
+                onPressed: () => unawaited(_openAllTasks(context, ref)),
+                child: const Text('Tüm görevler'),
+              ),
+            ],
+          ),
+          if (panel.status == TaskListStatus.loading) const FtLoading(),
+          if (panel.status == TaskListStatus.error) ...<Widget>[
+            Text(taskErrorMessage(panel.error)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => unawaited(
+                  ref
+                      .read(taskListControllerProvider.notifier)
+                      .load(todayOnly: true),
+                ),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Tekrar dene'),
+              ),
+            ),
+          ],
+          if (panel.status == TaskListStatus.ready &&
+              tasks.isEmpty) ...<Widget>[
+            const Text('Bugün için planlanmış görev yok.'),
+            const SizedBox(height: FtTokens.space2),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.icon(
+                onPressed: () => unawaited(_createTask(context, ref)),
+                icon: const Icon(Icons.add),
+                label: const Text('Görev oluştur'),
+              ),
+            ),
+          ],
+          if (panel.status == TaskListStatus.ready &&
+              tasks.isNotEmpty &&
+              focusTask == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: FtTokens.space2),
+              child: Text('Sana atanmış veya atanmamış açık görev görünmüyor.'),
+            ),
+          if (panel.status == TaskListStatus.ready &&
+              focusTask != null) ...<Widget>[
+            Text(
+              'Sıradaki işin',
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const SizedBox(height: FtTokens.space1),
+            Card(
+              margin: EdgeInsets.zero,
+              color: Theme.of(context).colorScheme.primaryContainer,
+              child: ListTile(
+                key: const Key('today-focus-task'),
+                leading: const Icon(Icons.flag_outlined),
+                title: Text(
+                  focusTask.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(_taskSubtitle(focusTask)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(_openTask(context, ref, focusTask.id)),
+              ),
+            ),
+          ],
+          if (otherPersonalTasks.isNotEmpty) ...<Widget>[
+            const SizedBox(height: FtTokens.space3),
+            Text(
+              'Diğer açık işlerin',
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+          ],
+          for (final Task task in otherPersonalTasks)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.radio_button_unchecked),
+              title: Text(
+                task.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(_taskSubtitle(task)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => unawaited(_openTask(context, ref, task.id)),
+            ),
+          if (panel.status == TaskListStatus.ready && tasks.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => unawaited(_createTask(context, ref)),
+                icon: const Icon(Icons.add),
+                label: const Text('Görev ekle'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _taskSubtitle(Task task) {
+    final List<String> details = <String>[
+      if (task.scheduledTime != null) task.scheduledTime!,
+      if (task.customer != null) task.customer!.name,
+    ];
+    return details.isEmpty ? 'Açık' : details.join(' · ');
+  }
+
+  Future<void> _createTask(BuildContext context, WidgetRef ref) async {
+    final bool? created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const TaskFormScreen()),
+    );
+    if ((created ?? false) && context.mounted) {
+      await ref.read(taskListControllerProvider.notifier).load(todayOnly: true);
+    }
+  }
+
+  Future<void> _openAllTasks(BuildContext context, WidgetRef ref) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const TasksScreen()),
+    );
+    if (context.mounted) {
+      await ref.read(taskListControllerProvider.notifier).load(todayOnly: true);
+    }
+  }
+
+  Future<void> _openTask(BuildContext context, WidgetRef ref, int id) async {
+    final bool? changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => TaskDetailScreen(taskId: id)),
+    );
+    if ((changed ?? false) && context.mounted) {
+      await ref.read(taskListControllerProvider.notifier).load(todayOnly: true);
+    }
   }
 }
 
@@ -112,7 +293,10 @@ class _RecentActivity extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('Son hareketler', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Son hareketler',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: FtTokens.space3),
 
           if (panel.isLoading) const FtLoading(),
@@ -190,7 +374,9 @@ class ProfileSection extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => unawaited(
                   Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(builder: (_) => const ProfileEditScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfileEditScreen(),
+                    ),
                   ),
                 ),
               ),
@@ -201,7 +387,9 @@ class ProfileSection extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => unawaited(
                   Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(builder: (_) => const PasswordChangeScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PasswordChangeScreen(),
+                    ),
                   ),
                 ),
               ),
@@ -256,7 +444,9 @@ class ProfileSection extends ConsumerWidget {
                                 ? null
                                 : () => unawaited(
                                       ref
-                                          .read(companyControllerProvider.notifier)
+                                          .read(
+                                            companyControllerProvider.notifier,
+                                          )
                                           .select(company.id),
                                     ),
                             child: const Text('Geç'),
@@ -268,7 +458,8 @@ class ProfileSection extends ConsumerWidget {
 
         const SizedBox(height: FtTokens.space4),
         OutlinedButton(
-          onPressed: () => unawaited(ref.read(authControllerProvider.notifier).logout()),
+          onPressed: () =>
+              unawaited(ref.read(authControllerProvider.notifier).logout()),
           child: const Text('Çıkış yap'),
         ),
       ],

@@ -14,8 +14,10 @@ import 'harness.dart';
 /// kullanıcı 403 alır. Bu bir arıza değil, beklenen bir durumdur ve
 /// kart bazında ayrı ele alınır.
 void main() {
-  Map<String, ApiRoute> sessionRoutes({String role = 'owner'}) => <String, ApiRoute>{
-        '/me': (_) => jsonResponse(200, <String, dynamic>{'data': userFixture()}),
+  Map<String, ApiRoute> sessionRoutes({String role = 'owner'}) =>
+      <String, ApiRoute>{
+        '/me': (_) =>
+            jsonResponse(200, <String, dynamic>{'data': userFixture()}),
         '/companies': (_) => jsonResponse(200, <String, dynamic>{
               'data': <Map<String, dynamic>>[companyFixture(role: role)],
               'meta': <String, dynamic>{'active_company_id': 7},
@@ -29,9 +31,12 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-          '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/customers': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/audit-logs': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
@@ -49,9 +54,12 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 128)),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 6)),
-          '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/customers': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 128)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 6)),
+          '/audit-logs': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
@@ -63,13 +71,17 @@ void main() {
     expect(find.text('Ekip üyesi'), findsOneWidget);
   });
 
-  testWidgets('sayım isteklerini per_page=1 ile yapar', (WidgetTester tester) async {
+  testWidgets('sayım isteklerini per_page=1 ile yapar',
+      (WidgetTester tester) async {
     final RecordingHandler recorder = RecordingHandler(
       routes(<String, ApiRoute>{
         ...sessionRoutes(),
-        '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 3)),
-        '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 3)),
-        '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+        '/customers': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 3)),
+        '/members': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 3)),
+        '/audit-logs': (_) =>
+            jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
       }),
     );
 
@@ -80,9 +92,18 @@ void main() {
 
     final List<String> urls = recorder.paths;
 
-    expect(urls.any((String url) => url.contains('/customers?per_page=1')), isTrue);
-    expect(urls.any((String url) => url.contains('/members?per_page=1')), isTrue);
-    expect(urls.any((String url) => url.contains('/audit-logs?per_page=5')), isTrue);
+    expect(
+      urls.any((String url) => url.contains('/customers?per_page=1')),
+      isTrue,
+    );
+    expect(
+      urls.any((String url) => url.contains('/members?per_page=1')),
+      isTrue,
+    );
+    expect(
+      urls.any((String url) => url.contains('/audit-logs?per_page=5')),
+      isTrue,
+    );
   });
 
   testWidgets('son hareketleri denetim kayıtlarından listeler',
@@ -92,8 +113,10 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 1)),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 1)),
+          '/customers': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 1)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 1)),
           '/audit-logs': (_) => jsonResponse(
                 200,
                 paginated(
@@ -120,7 +143,8 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(role: 'member'),
-          '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 42)),
+          '/customers': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 42)),
           '/members': (_) => jsonResponse(
                 403,
                 <String, dynamic>{'message': 'Bu işlem için yetkiniz yok.'},
@@ -150,9 +174,12 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 1)),
-          '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/customers': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 1)),
+          '/audit-logs': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
@@ -170,8 +197,10 @@ void main() {
           ...sessionRoutes(),
           '/customers': (_) =>
               jsonResponse(500, <String, dynamic>{'message': 'Server Error'}),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 2)),
-          '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 2)),
+          '/audit-logs': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
@@ -189,9 +218,12 @@ void main() {
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-          '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/customers': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/audit-logs': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
@@ -199,27 +231,39 @@ void main() {
 
     expect(find.byType(NavigationBar), findsOneWidget);
 
-    for (final String label in <String>['Panel', 'Müşteriler', 'Ekip', 'Profil']) {
+    for (final String label in <String>[
+      'Bugün',
+      'Görevler',
+      'Müşteriler',
+      'Finans',
+      'Diğer',
+    ]) {
       expect(find.text(label), findsWidgets, reason: '$label sekmesi yok');
     }
   });
 
-  testWidgets('sekme değiştirince ilgili bölüm açılır', (WidgetTester tester) async {
+  testWidgets('sekme değiştirince ilgili bölüm açılır',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       appWith(
         storage: await signedInStorage(),
         handler: routes(<String, ApiRoute>{
           ...sessionRoutes(),
-          '/customers': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-          '/members': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
-          '/audit-logs': (_) => jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/customers': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/members': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
+          '/audit-logs': (_) =>
+              jsonResponse(200, paginated(<Map<String, dynamic>>[], 0)),
         }),
       ),
     );
     await settle(tester);
 
-    await tester.tap(find.text('Profil'));
+    await tester.tap(find.text('Diğer'));
     await settle(tester);
+    await tester.tap(find.text('Hesap ve ayarlar'));
+    await settle(tester, advance: const Duration(milliseconds: 16));
 
     // Profil bölümünde oturum bilgisi ve çıkış bulunur.
     expect(find.text('ada@flowtiger.test'), findsOneWidget);

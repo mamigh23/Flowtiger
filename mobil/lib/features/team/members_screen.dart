@@ -65,8 +65,9 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
             FtErrorState(message: memberErrorMessage(state.error)),
             const SizedBox(height: FtTokens.space4),
             FilledButton(
-              onPressed: () =>
-                  unawaited(ref.read(memberListControllerProvider.notifier).reload()),
+              onPressed: () => unawaited(
+                ref.read(memberListControllerProvider.notifier).reload(),
+              ),
               child: const Text('Tekrar dene'),
             ),
           ],
@@ -96,7 +97,9 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                     elevation: 0,
                     margin: const EdgeInsets.only(bottom: FtTokens.space2),
                     shape: RoundedRectangleBorder(
-                      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
                       borderRadius: BorderRadius.circular(FtTokens.radiusLg),
                     ),
                     child: ListTile(
@@ -104,27 +107,30 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                       subtitle: Text(member.email),
                       // Rol gelmemişse varsayım YAPILMAZ; yalnızca
                       // görüntüleme, yetki kararı değil.
-                      trailing: FtBadge(label: role == null ? '—' : roleLabel(role)),
+                      trailing:
+                          FtBadge(label: role == null ? '—' : roleLabel(role)),
                       onTap: () => unawaited(_openDetail(member)),
                     ),
                   );
                 },
               ),
             ),
-
             if (state.lastPage > 1)
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: FtTokens.space4,
                   vertical: FtTokens.space2,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     TextButton(
                       onPressed: state.hasPreviousPage
                           ? () => unawaited(
-                                ref.read(memberListControllerProvider.notifier).previousPage(),
+                                ref
+                                    .read(memberListControllerProvider.notifier)
+                                    .previousPage(),
                               )
                           : null,
                       child: const Text('Önceki'),
@@ -136,7 +142,9 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                     TextButton(
                       onPressed: state.hasNextPage
                           ? () => unawaited(
-                                ref.read(memberListControllerProvider.notifier).nextPage(),
+                                ref
+                                    .read(memberListControllerProvider.notifier)
+                                    .nextPage(),
                               )
                           : null,
                       child: const Text('Sonraki'),

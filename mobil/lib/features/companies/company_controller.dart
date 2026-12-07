@@ -57,7 +57,8 @@ class CompanyState {
   }) {
     return CompanyState(
       companies: companies ?? this.companies,
-      activeCompanyId: clearActiveCompany ? null : (activeCompanyId ?? this.activeCompanyId),
+      activeCompanyId:
+          clearActiveCompany ? null : (activeCompanyId ?? this.activeCompanyId),
       status: status ?? this.status,
       error: clearError ? null : (error ?? this.error),
       selectingId: clearSelecting ? null : (selectingId ?? this.selectingId),
@@ -79,7 +80,7 @@ class CompanyController extends StateNotifier<CompanyState> {
   int _revision = 0;
   bool _current(int revision) => mounted && revision == _revision;
 
-  Future<void> load() async {
+  Future<void> load({bool autoSelect = true}) async {
     if (state.selectingId != null) return;
     final int revision = ++_revision;
     state = state.copyWith(status: CompanyStatus.loading, clearError: true);
@@ -89,7 +90,8 @@ class CompanyController extends StateNotifier<CompanyState> {
       final Map<String, dynamic> payload = await _api.getRaw('companies');
       if (!_current(revision)) return;
 
-      final List<Company> companies = (payload['data'] as List<dynamic>? ?? <dynamic>[])
+      final List<Company> companies = (payload['data'] as List<dynamic>? ??
+              <dynamic>[])
           .map((dynamic item) => Company.fromJson(item as Map<String, dynamic>))
           .toList();
 
@@ -102,7 +104,7 @@ class CompanyController extends StateNotifier<CompanyState> {
         status: CompanyStatus.ready,
       );
 
-      await _autoSelectSingleCompany();
+      if (autoSelect) await _autoSelectSingleCompany();
     } on ApiException catch (error) {
       if (!_current(revision)) return;
       if (error.isUnauthenticated) {
@@ -115,10 +117,12 @@ class CompanyController extends StateNotifier<CompanyState> {
         return;
       }
 
-      state = state.copyWith(status: CompanyStatus.error, error: error.userMessage);
+      state =
+          state.copyWith(status: CompanyStatus.error, error: error.userMessage);
     } on NetworkException catch (error) {
       if (!_current(revision)) return;
-      state = state.copyWith(status: CompanyStatus.error, error: error.userMessage);
+      state =
+          state.copyWith(status: CompanyStatus.error, error: error.userMessage);
     }
   }
 
@@ -139,10 +143,12 @@ class CompanyController extends StateNotifier<CompanyState> {
       );
     } on ApiException catch (error) {
       if (!_current(revision)) return;
-      state = state.copyWith(selectError: error.userMessage, clearSelecting: true);
+      state =
+          state.copyWith(selectError: error.userMessage, clearSelecting: true);
     } on NetworkException catch (error) {
       if (!_current(revision)) return;
-      state = state.copyWith(selectError: error.userMessage, clearSelecting: true);
+      state =
+          state.copyWith(selectError: error.userMessage, clearSelecting: true);
     }
   }
 
@@ -165,10 +171,12 @@ class CompanyController extends StateNotifier<CompanyState> {
   }
 }
 
-final StateNotifierProvider<CompanyController, CompanyState> companyControllerProvider =
+final StateNotifierProvider<CompanyController, CompanyState>
+    companyControllerProvider =
     StateNotifierProvider<CompanyController, CompanyState>(
   (Ref ref) {
-    final CompanyController controller = CompanyController(api: ref.watch(apiClientProvider));
+    final CompanyController controller =
+        CompanyController(api: ref.watch(apiClientProvider));
     ref.listen<AuthState>(
       authControllerProvider,
       (_, __) => controller.reset(),

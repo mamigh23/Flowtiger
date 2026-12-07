@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/models.dart';
 import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
+import '../invitations/incoming_invitations_screen.dart';
 import 'company_controller.dart';
 
 /// Şirket seçimi.
@@ -28,7 +29,8 @@ class CompanySelectScreen extends ConsumerWidget {
         title: const Text('Şirket seçin'),
         actions: <Widget>[
           TextButton(
-            onPressed: () => unawaited(ref.read(authControllerProvider.notifier).logout()),
+            onPressed: () =>
+                unawaited(ref.read(authControllerProvider.notifier).logout()),
             child: const Text('Çıkış'),
           ),
         ],
@@ -47,7 +49,8 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (companies.status == CompanyStatus.loading && companies.companies.isEmpty) {
+    if (companies.status == CompanyStatus.loading &&
+        companies.companies.isEmpty) {
       return const FtLoading();
     }
 
@@ -59,21 +62,33 @@ class _Body extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: FtTokens.space4),
-
-        if (companies.status == CompanyStatus.error && companies.error != null) ...<Widget>[
+        OutlinedButton.icon(
+          onPressed: () => unawaited(
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const IncomingInvitationsScreen(),
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.mail_outline),
+          label: const Text('Gelen davetleri gör'),
+        ),
+        const SizedBox(height: FtTokens.space4),
+        if (companies.status == CompanyStatus.error &&
+            companies.error != null) ...<Widget>[
           FtErrorState(
             message: companies.error!,
-            onRetry: () => unawaited(ref.read(companyControllerProvider.notifier).load()),
+            onRetry: () =>
+                unawaited(ref.read(companyControllerProvider.notifier).load()),
           ),
           const SizedBox(height: FtTokens.space4),
         ],
-
         if (companies.selectError != null) ...<Widget>[
           FtErrorState(message: companies.selectError!),
           const SizedBox(height: FtTokens.space4),
         ],
-
-        if (companies.status == CompanyStatus.ready && companies.companies.isEmpty)
+        if (companies.status == CompanyStatus.ready &&
+            companies.companies.isEmpty)
           const FtCard(
             child: Column(
               children: <Widget>[
@@ -81,13 +96,12 @@ class _Body extends ConsumerWidget {
                 SizedBox(height: FtTokens.space2),
                 Text(
                   'Bir şirket sahibinin sizi davet etmesi gerekiyor. '
-                  'Davet e-postanızı kontrol edin.',
+                  'Gelen davetlerinizi yukarıdaki düğmeden kontrol edebilirsiniz.',
                   textAlign: TextAlign.center,
                 ),
               ],
             ),
           ),
-
         for (final Company company in companies.companies)
           Padding(
             padding: const EdgeInsets.only(bottom: FtTokens.space3),
@@ -116,7 +130,9 @@ class _Body extends ConsumerWidget {
                     onPressed: companies.selectingId != null
                         ? null
                         : () => unawaited(
-                              ref.read(companyControllerProvider.notifier).select(company.id),
+                              ref
+                                  .read(companyControllerProvider.notifier)
+                                  .select(company.id),
                             ),
                     child: companies.selectingId == company.id
                         ? const SizedBox(

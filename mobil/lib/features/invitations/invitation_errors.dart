@@ -59,8 +59,23 @@ String invitationErrorMessage(Object? error) {
   return 'Beklenmedik bir hata oluştu. Lütfen tekrar deneyin.';
 }
 
+/// Kişinin kendi davet ekranı için bağlama özel hatalar.
+String incomingInvitationErrorMessage(Object? error) {
+  if (error is ApiException) {
+    if (error.code == 'email_verification_required') {
+      return 'Gelen davetleri görmek için önce e-posta adresinizi doğrulayın.';
+    }
+    if (error.code == 'invitation_already_member') {
+      return 'Bu şirkete zaten üyesiniz.';
+    }
+  }
+  return invitationErrorMessage(error);
+}
+
 /// 422 alan hatası; `invitation_already_member` için null döner.
 String? invitationFieldError(Object? error, String field) {
-  if (error is ApiException && error.isValidation) return error.fieldError(field);
+  if (error is ApiException && error.isValidation) {
+    return error.fieldError(field);
+  }
   return null;
 }

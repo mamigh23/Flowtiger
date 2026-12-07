@@ -4,10 +4,85 @@ Tarih: 18.10.2026. Kullanıcı Android ve iOS çalışmasını, önce yol harita
 hazırlanarak başlatmayı istedi. Bu belge uygulama geliştirme sırasıdır;
 mağazaya gönderim veya tamamlanmış mobil sürüm beyanı değildir.
 
+07.12.2026 paylaşım kontrolü: 322 mobil test, Flutter analizi ve Android
+debug derlemesi yeniden geçti. Paket hash'i ve açık cihaz/yayın kapıları
+[ortam kaydında](MOBILE_ENVIRONMENT.md) güncellendi. Mağaza yayını yapılmadı.
+
+08.11.2026 kapsam güncellemesi: Kullanıcı iOS'u MacBook alana kadar erteledi;
+bu teslim turunda yalnız Android ve web yayın hazırlığı sürer. Android için
+debug derleme ve testler vardır; gerçek production API, release imzası, cihaz
+kabulü ve Play beta/yayın adımları tamamlanmadığından mağazaya hazır değildir.
+
+10.11.2026 yerel regresyon checkpoint'i: Android mobil test paketi 322/322
+geçti, `flutter analyze` temiz ve güncel debug APK üretildi. Gelen davetler
+ekranı eklendi: şirketi olmayan kullanıcı buradan davetleri açabilir, oturum
+sahibi daveti kabul edebilir ve şirket değiştirme kararını ayrıca verir.
+Doğrulanmamış kullanıcı doğrulama bağlantısı isteyebilir. Kabul işlemi
+belirsiz ağ hatasında otomatik tekrarlanmaz.
+
+M3 kısmi ilerleme: uygulama içi gelen davet listesi/kabul tamamlandı. Android
+davet bağlantısı yönlendirmesi ve misafir kabul ekranı kodlandı; release
+sertifikalı `assetlinks.json`, gerçek e-posta bağlantısı ve cihaz kabulü henüz
+doğrulanmadı. Web paketi 855/855, backend paketi 832/832 geçti. Bu sonuçlar yerel
+kod/test kapılarını doğrular; production API, release imzası, gerçek kullanıcı
+zinciri ve mağaza kabulü yerine geçmez. M3 ve sonraki fazlar açık.
+
 M0 uygulama kanıtı: [Mobil geliştirme ortamı](MOBILE_ENVIRONMENT.md).
 Flutter analizi temiz, mevcut 288 test ve Android debug APK derlemesi
 başarılı; Android emülatörde giriş açılışı ve yerel API alan hataları
 doğrulandı. İlk açılış performansı, gerçek cihaz ve iOS kabulü açıktır.
+
+18.10.2026 güncellemesi: mobil giriş görünümü web marka diliyle yenilendi;
+kayıt ve parola sıfırlama ekranları gerçek API sözleşmelerine bağlandı.
+Secure storage platform hataları güvenli Türkçe mesaja dönüştürülüyor.
+Eklenen kimlik akışı testleriyle toplam 291 mobil test geçti, analyzer temiz
+ve Android debug APK derlendi. Bu oturumda emülatör ADB bağlantısı
+kurulamadığından son APK cihazda görsel olarak doğrulanmadı. Bu nedenle M1
+henüz kapatılmadı.
+
+19.10.2026 güncellemesi: M2'nin ilk uygulanabilir parçası eklendi. Alt
+gezinti **Bugün · Görevler · Müşteriler · Ekip · Diğer** olarak
+yerleştirildi; davet, profil ve denetim günlük olmayan alanlar olarak
+Diğer/Hesap altında kaldı. Bugün kartı şirket saat dilimine göre sunucudan
+gelen görevleri gösteriyor; görev listesi, detay, oluşturma/düzenleme,
+tamamlama/yeniden açma/silme, arama ve 100 üzeri müşteri/üye seçenekleri
+sayfalı seçiciler eklendi. Yeni görev formu tarihi bugüne doldurur, saati
+isteğe bağlı bırakır. Görev API gövdesi ve dashboard akışı için yeni testler
+eklendi. Statik analiz temiz; yeni navigasyonun 122 testi ve davet akışının
+30 davet testi geçti. Tam mobil regresyon 296/296 geçti, Flutter analyzer
+temiz ve güncel Android debug APK başarıyla üretildi (yaklaşık 172 MiB).
+Bu derlemede SDK XML sürüm uyumsuzluğu uyarısı görüldü ama Gradle build
+başarıyla tamamlandı. Android emülatör/iOS cihaz kabulü yapılmadığından M2
+henüz kapalı sayılmaz.
+
+22.10.2026 güncellemesi: Bugün ekranı önce oturumdaki kişiye atanmış açık
+görevi, yoksa atanmamış işi öneriyor; ekip arkadaşının veya tamamlanmış
+görev kişisel sıradaki iş gibi gösterilmiyor. Finans M4'ün ilk mobil dilimi
+eklendi: beşli alt gezinmede Ekip, Diğer içine alındı ve Finans sekmesi
+açıldı; gelir/gider kayıtları ile ödemeler ayrı sayfalı bölümlerde listeleniyor.
+Gelir/gider oluşturma, KDV oranı ve net/brüt esası, ödeme oluşturma ve tek
+finans kaydına dağıtım, sunucu türevi tutarların gösterimi ve silme yerine
+iptal akışı var. TRY metin/kuruş dönüşümü kayan nokta kullanmıyor; finans
+isteklerinde istemci net/KDV/brüt sonucu yollamıyor. Finans API gövdesi ve
+oluşturma widget akışı için 4 test eklendi. Tam mobil regresyon 303/303 geçti,
+Flutter analyzer temiz. Güncel debug APK derlemesi ve git diff --check geçti.
+Android cihaz/emülatör kabulü yapılamadı: ADB servisi `could not read ok from ADB Server`
+hatasıyla başlamadı. M2 ve M4 gerçek API/cihaz kabulü olmadan açık kalır; M4'te
+finans hata, eşzamanlı düzenleme/iptal ve dağıtım regresyonları doğrulanmalıdır.
+Windows ortamında iOS derleme, TestFlight, store signing ve gerçek cihaz
+kabulü yapılamadı; M5–M7 tamamlanmış sayılmaz.
+
+22.10.2026 devamı: M4'te gelir/gider ve ödeme kayıtları düzenlenebilir hale
+getirildi. Ödeme düzenleme formu mevcut tüm dağıtımları korur; dağıtım satırları
+eklenip çıkarılabilir, yinelenen finans kaydı seçilemez ve ödeme tutarı aşılmaz.
+Finans kayıt seçicisi sunucudan sayfalı biçimde daha fazla gelir kaydı yükler.
+Uzun ayrıntı içeriğinde düzenle/iptal eylemleri erişilebilir bir kaydırılabilir
+pencerede gösterilir. Finans sözleşmesi ve düzenleme akışı testleri dahil tam
+mobil regresyon 305/305 geçti; Flutter analyzer temiz ve Android debug APK
+başarıyla üretildi. `git diff --check` temiz (yalnızca Windows satır sonu
+uyarısı var). M4; gerçek API kabulü ile finans hata, eşzamanlı düzenleme/iptal
+ve dağıtım regresyonları doğrulanana kadar açıktır. Android emülatör/cihaz
+bağlantısı ve iOS için Mac/Xcode hâlâ yok.
 
 M1 ilk parça: oturum/bootstrap/login/logout ve güvenli depolama yarışları
 ile şirket listesinin geç yanıtları için 25 kontrollü regresyon testi eklendi.
@@ -15,8 +90,10 @@ Eski token'ın 401'i yeni oturumu kapatmaz; şirket seçimi aynı anda tek
 istektir. M1 ikinci parçada müşteri/ekip/davet/denetim/profil/panel
 verileri hesap veya şirket değişiminde temizlenir; geç yanıtlar uygulanmaz,
 açık rotalar kapanır. Başarısız seçim mevcut şirketi korur ve ortak kabukta
-hata gösterir. Bu parça için 34 regresyon eklendi. Depolama hatası yüzeyi,
-Türkçe hata metinleri ve yeni kabuk henüz tamamlanmadı.
+hata gösterir. Bu parça için 34 regresyon eklendi. Depolama hataları için
+güvenli Türkçe mesaj eklendi. Yeni kayıt/kurtarma akışları test edildi;
+şirket değişimi, giriş/çıkış ve depolama hatalarının emülatör kabulü ile
+son ürün kabuğu doğrulaması açık.
 Bu parça M1'in tamamlandığı anlamına gelmez.
 
 ## 1. Hedef ve kapsam
@@ -46,10 +123,11 @@ veri yedeği ve uçtan uca sunucu kabulüne bağlıdır.
 | iOS | Bundle ID `com.flowtiger.flowtiger`; projede deployment target 15.0 | Team/signing, SDK/eklenti uyumu ve gerçek Mac derlemesi doğrulanacak |
 | Kimlik / şirket | Giriş, güvenli token deposu, şirket kontrolü/seçimi var | Gecikmiş 401, refresh/logout ve şirket değişimi yarışları denetlenecek |
 | Müşteri / ekip | Liste, ayrıntı ve düzenleme ekranları var | Cihaz kabulü, hata/sayfalama/owner-member davranışı |
-| Davet / profil / audit | Temel ekranlar ve test dosyaları var | Gelen davet/kabul zinciri, e-posta bağlantıları ve hesap eşitliği |
-| Ana ekran | Müşteri/üye sayımları ve son hareketler | Web'deki kişisel günlük rehber ve görev akışı yok |
-| Görev / finans / ödeme | Mobil modül/model katmanları henüz yok | Mevcut backend sözleşmelerine göre uygulanacak |
-| Testler | 23 test dosyası ve test harness mevcut | 288 test geçti; cihaz/iki şirket kabulü yerine geçmez |
+| Davet / profil / audit | Giden/gelen davetler, Android davet linki/guest kabul, profil ve audit var | Domain association, gerçek e-posta açılışı, web fallback ve cihaz kabulü |
+| Ana ekran | Gerçek görevlerle “Bugünkü planın”, müşteri/üye sayımları ve son hareketler | Kişisel görev önerisi/iş akışı kabulü ve cihaz kontrolü |
+| Görev | Liste/sayfalama, ayrıntı, oluşturma/düzenleme, atama, tamamlama ve silme eklendi | Test cihazında görev zinciri; şirket saati ve uzun listeler kabulü |
+| Finans / ödeme | Liste, gelir/gider oluşturma/düzenleme, ödeme/çoklu dağıtım oluşturma/düzenleme, ayrıntı ve iptal | Finans hata/yarış regresyonları ve gerçek API kabulü |
+| Testler | Davet akışları eklendi; 322 test, analyzer ve Android debug build geçti | Cihaz/iki şirket kabulü ve production API yerine geçmez |
 | Yerel araçlar | Flutter/Dart, JDK, Android SDK/NDK/CMake ve emulator kuruldu | Tam yollarla kullanılıyor; Mac/Xcode ve gerçek cihaz erişimi yok |
 
 Mevcut mobil README'nin platform klasörleri yoktur bilgisi eskiydi; bu

@@ -3,6 +3,17 @@
 Doğrulama tarihi: 18.10.2026. Dal: `feat/release-stabilization`.
 Başlangıç uygulama commit'i: `818bcab`. Bu kayıt mağaza veya cihaz kabulü değildir.
 
+## 07.12.2026 — GitHub paylaşımı öncesi güncel doğrulama
+
+- Flutter 3.47.7 ile analiz temiz; mobil paketin 322/322 testi geçti.
+- JDK 21 ve mevcut Android SDK ile `flutter build apk --debug --no-pub`
+  başarılı. Paket 180.049.438 bayt; SHA256:
+  `AA9631A3226AC81982A394AB673035315CFBD1B49B0BBCF7012B496F33C36FA0`.
+- Çıktı: `mobil/build/app/outputs/flutter-apk/app-debug.apk`. APK ve SDK
+  dosyaları kaynak depoya eklenmez. Paket debug imzalıdır; release/API/mağaza
+  kabulü yerine geçmez. Bu paket için yeni emülatör/cihaz turu yapılmadı.
+- Derlemede SDK XML sürüm uyarısı görüldü; derleme başarıyla tamamlandı.
+
 ## Doğrulanan araçlar
 
 - Windows 11, 8 GB RAM; kullanıcıda şimdilik yalnızca Windows bilgisayar var.
@@ -169,3 +180,36 @@ gerçek cihaz testleri hâlâ açık. Web Aşama 9'un canlı kabulü kapanmadı.
 Araç kaynakları: [Flutter kurulum](https://docs.flutter.dev/install/manual),
 [Android SDK şartları](https://developer.android.com/studio/terms),
 [iOS ortamı](https://docs.flutter.dev/platform-integration/ios/setup).
+
+## 10.11.2026 — Gelen davet akışı ilk dilimi (önceki APK)
+
+Android uygulamasına oturum açmış kullanıcının gelen şirket davetlerini
+görüntüleme ve kabul etme akışı eklendi. Davet kabulü mevcut şirketi sessizce
+değiştirmez; kullanıcı şirket seçimini ayrıca yapar. E-posta doğrulaması
+gerekiyorsa doğrulama bağlantısı istenebilir. Kabul isteği belirsiz ağ
+hatasında otomatik yinelenmez.
+
+- Android testleri: **319/319 geçti**; `flutter analyze --no-pub` temiz.
+- Güncel debug APK: `mobil/build/app/outputs/flutter-apk/app-debug.apk`,
+  180.042.913 bayt; SHA256
+  `4E4C86907A59E085B278BEE3AA4EE7C101ABE114BC13EB798A8FDF27BEB79EC1`.
+- APK bu oturumda başarıyla derlendi; emülatör ADB cihazı kurulum öncesinde
+  bağlantıdan düştüğü için bu APK'nın emülatör kurulumu ve görsel kabulü
+  doğrulanmadı. Önceki emülatör kabul kaydı bu derlemeye taşınmıyor.
+- Bu çıktı debug imzalıdır; mağaza sürümü değildir. Production API adresi,
+  kalıcı release imzası ve gerçek cihaz/şirket kabulü hâlâ gereklidir.
+
+### 10.11.2026 — Android davet bağlantısı devamı
+
+`https://flowt.gemnative.com/invitations/accept?token=…` için Android intent
+filtresi, soğuk/sıcak açılış URI kanalı ve davet token'ıyla misafir kabul formu
+eklendi. Token uygulamada loglanmaz veya kalıcı depoya yazılmaz; API isteğinin
+gövdesinde gönderilir. URI ayrıştırma ve Bearer token'sız misafir POST regresyon
+testleriyle mobil paket **322/322** geçti; Flutter analizi temiz.
+
+- Güncel APK: `mobil/build/app/outputs/flutter-apk/app-debug.apk`,
+  180.050.315 bayt; SHA256
+  `0CCD96038D6484999695DBFFCFACBF058D9DD51604AEA876030205123C3479F4`.
+- APK debug derlemesidir. Bu build için emülatörde kurulum/görsel kabul
+  yapılmadı. Sunucu tarafı `/.well-known/assetlinks.json`, release imza
+  parmak izi ve gerçek e-posta linkiyle cihaz açılışı beklemede.
