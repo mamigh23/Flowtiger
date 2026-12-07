@@ -93,7 +93,7 @@ function totalOf(page: { meta?: { total?: number } }): number {
   return total;
 }
 
-export function useDashboardData(activeCompanyId: number | null): DashboardData {
+export function useDashboardData(activeCompanyId: number | null, customerRevision = 0): DashboardData {
   const [todayTasks, setTodayTasks] = useState<Panel<Task[]>>(initial);
   const [recentActivity, setRecentActivity] = useState<Panel<AuditLog[]>>(initial);
 
@@ -102,6 +102,15 @@ export function useDashboardData(activeCompanyId: number | null): DashboardData 
   const [financeEntries, setFinanceEntries] = useState<CountPanel>(initial);
   const [payments, setPayments] = useState<CountPanel>(initial);
   const [members, setMembers] = useState<CountPanel>(initial);
+
+  useEffect(() => {
+    if (activeCompanyId === null) return;
+    let cancelled = false;
+    void endpoints.customers.list(api, { per_page: 1 })
+      .then((page) => !cancelled && setCustomers(toPanel(totalOf(page))))
+      .catch((error: unknown) => !cancelled && setCustomers(toFailedPanel(error)));
+    return () => { cancelled = true; };
+  }, [activeCompanyId, customerRevision]);
 
   useEffect(() => {
     if (activeCompanyId === null) return;
@@ -156,7 +165,6 @@ export function useDashboardData(activeCompanyId: number | null): DashboardData 
         .catch((error: unknown) => !cancelled && set(toFailedPanel(error)));
     };
 
-    count(endpoints.customers.list(api, { per_page: 1 }), setCustomers);
     count(endpoints.financeEntries.list(api, { per_page: 1 }), setFinanceEntries);
     count(endpoints.payments.list(api, { per_page: 1 }), setPayments);
     count(endpoints.members.list(api, { per_page: 1 }), setMembers);

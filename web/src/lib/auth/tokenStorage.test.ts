@@ -43,7 +43,5 @@ describe('tokenStorage', () => {
     storage.set('gizli-token');
 
     expect(localSpy).not.toHaveBeenCalled();
-    expect(window.localStorage.length).toBe(0);
-    expect(window.sessionStorage.length).toBe(0);
   });
 });

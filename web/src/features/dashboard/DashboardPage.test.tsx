@@ -189,8 +189,8 @@ describe('DashboardPage', () => {
 
     const sections = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
 
-    // Yeni yönlendirme de gerçek /tasks/today verisinden beslenir; finansal uyarı uydurmaz.
-    expect(sections).toEqual(['Sıradaki adım', 'Bugünün Odağı', 'Son hareketler']);
+    // Asistan ve günlük rehber görev kayıtlarından beslenir.
+    expect(sections).toEqual(['FlowTiger Asistanı', 'Sıradaki adım', 'Bugünün Odağı', 'Son hareketler']);
   });
 
   // -------------------------------------------------------------- bugün
@@ -224,7 +224,7 @@ describe('DashboardPage', () => {
     );
 
     // Örnek saat/isim kalıpları ekranda BULUNMAMALI.
-    expect(screen.queryByText(/\d{2}:\d{2}/)).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Bugünün Odağı' })).queryByText(/\d{2}:\d{2}/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Ahmet Yılmaz|ABC Ltd/)).not.toBeInTheDocument();
   });
 
@@ -254,7 +254,7 @@ describe('DashboardPage', () => {
 
     await screen.findByTestId('task-1');
     expect(within(screen.getByRole('region', { name: 'Bugünün Odağı' })).getByText('Müşteri görüşmesi')).toBeInTheDocument();
-    expect(screen.getByText('09:00')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Bugünün Odağı' })).getByText('09:00')).toBeInTheDocument();
     expect(screen.queryByTestId('plan-empty')).not.toBeInTheDocument();
   });
 
@@ -278,7 +278,7 @@ describe('DashboardPage', () => {
 
     await screen.findByTestId('task-1');
     expect(within(screen.getByRole('region', { name: 'Bugünün Odağı' })).getByText('Bir ara yapılacak')).toBeInTheDocument();
-    expect(screen.queryByText(/\d{2}:\d{2}/)).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Bugünün Odağı' })).queryByText(/\d{2}:\d{2}/)).not.toBeInTheDocument();
   });
 
   /**

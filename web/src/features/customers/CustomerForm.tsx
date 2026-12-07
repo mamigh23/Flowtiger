@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, ErrorState, Input, useFocusFirstInvalidFieldOnError } from '@/components/ui';
+import { ModuleIcon } from '@/components/ui/ModuleIcon';
 import { customerErrorMessage, fieldErrorOf } from './customerErrors';
 
 /**
@@ -78,17 +79,31 @@ export function CustomerForm({
     : null;
 
   return (
-    <div className="ft-page">
+    <div className="ft-page ft-customer-form">
+      <Link className="ft-customer-form__back" to="/app/customers">
+        <span aria-hidden="true">←</span> Müşterilere dön
+      </Link>
       <header className="ft-page__header">
-        <h1 className="ft-page__title">{title}</h1>
+        <span className="ft-customer-form__icon"><ModuleIcon name="customers" /></span>
+        <div>
+          <h1 className="ft-page__title">{title}</h1>
+          <p className="ft-customer-form__lead">
+            {initialValues ? 'Müşterinin iletişim bilgilerini güncelle.' : 'Müşteri bilgilerini ekle, işlerini tek yerden takip et.'}
+          </p>
+        </div>
       </header>
 
       <Card>
+        <div className="ft-customer-form__section">
+          <h2>Müşteri bilgileri</h2>
+          <p>Ad zorunludur. Telefonu daha sonra da ekleyebilirsin.</p>
+        </div>
         <form onSubmit={handleSubmit} noValidate>
           {formError && <ErrorState message={formError} />}
 
           <Input
             label="Ad"
+            placeholder="Örn. Ayşe Yılmaz"
             value={name}
             onChange={(event) => setName(event.target.value)}
             error={fieldErrorOf(error, 'name')}
@@ -97,11 +112,13 @@ export function CustomerForm({
 
           <Input
             label="Telefon"
+            placeholder="Örn. 0532 123 45 67"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
             error={fieldErrorOf(error, 'phone')}
             autoComplete="off"
             inputMode="tel"
+            type="tel"
           />
 
           <div className="ft-form__actions">

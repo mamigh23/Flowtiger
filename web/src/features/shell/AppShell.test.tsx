@@ -467,6 +467,37 @@ describe('AppShell', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('Esc tuşu mobil çekmeceyi kapatır', async () => {
+    vi.stubGlobal('fetch', mockApi(routes));
+
+    const user = userEvent.setup();
+    renderApp('/app', { token: 'gecerli-token' });
+
+    const toggle = await screen.findByRole('button', { name: 'Gezinmeyi aç/kapat' });
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(toggle).toHaveAttribute('aria-expanded', 'false'));
+  });
+
+  it('aynı sayfadaki gezinme bağlantısı çekmeceyi kapatır', async () => {
+    vi.stubGlobal('fetch', mockApi(routes));
+
+    const user = userEvent.setup();
+    renderApp('/app', { token: 'gecerli-token' });
+
+    const toggle = await screen.findByRole('button', { name: 'Gezinmeyi aç/kapat' });
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    const nav = screen.getByRole('navigation', { name: 'Ana gezinme' });
+    await user.click(within(nav).getByRole('link', { name: 'Bugün' }));
+
+    await waitFor(() => expect(toggle).toHaveAttribute('aria-expanded', 'false'));
+  });
+
   /** Gezinme sonrası çekmece kapanır: içerik açıldığında menü kapanmalı. */
   it('gezinince çekmece kapanır', async () => {
     vi.stubGlobal(

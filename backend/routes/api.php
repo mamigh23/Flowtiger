@@ -4,12 +4,13 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DailyAssistantController;
 use App\Http\Controllers\Api\V1\EmailVerificationController;
 use App\Http\Controllers\Api\V1\FinanceEntryController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MemberController;
-use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SecurityEventController;
 use App\Http\Controllers\Api\V1\SessionController;
@@ -257,6 +258,21 @@ Route::post('invitations/accept', [InvitationController::class, 'accept'])
 |
 */
 Route::middleware(['auth:sanctum', 'company.context'])->name('api.v1.')->group(function (): void {
+    Route::get('assistant/briefing', [DailyAssistantController::class, 'briefing'])
+        ->name('assistant.briefing');
+    Route::post('assistant/question', [DailyAssistantController::class, 'question'])
+        ->middleware('throttle:10,1')
+        ->name('assistant.question');
+    Route::post('assistant/customers', [CustomerController::class, 'storeFromAssistant'])
+        ->name('assistant.customers.store');
+    Route::post('assistant/payments', [PaymentController::class, 'storeFromAssistant'])
+        ->name('assistant.payments.store');
+    Route::post('assistant/tasks', [TaskController::class, 'storeFromAssistant'])
+        ->name('assistant.tasks.store');
+    Route::post('assistant/speech', [DailyAssistantController::class, 'speech'])
+        ->middleware('throttle:6,1,assistant-speech')
+        ->name('assistant.speech');
+
     Route::get('customers', [CustomerController::class, 'index'])
         ->name('customers.index');
 

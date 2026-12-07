@@ -1,7 +1,10 @@
-import { useNavigate } from 'react-router-dom';
-import { api, endpoints } from '@/lib/api';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { api, ApiError, endpoints, NetworkError } from '@/lib/api';
+import { useCompanies } from '@/lib/company/CompanyContext';
+import { ErrorState } from '@/components/ui';
 import { todayAsCalendarDay } from '@/features/finance/financeLabels';
-import type { TaskInput } from '@/types/api';
+import type { AssistantTaskDraft, TaskInput } from '@/types/api';
 import { TaskForm } from './TaskForm';
 
 /**
@@ -38,10 +41,41 @@ import { TaskForm } from './TaskForm';
  */
 export function TaskCreatePage() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const { activeCompanyId } = useCompanies();
+  const [outcomeUnknown, setOutcomeUnknown] = useState(false);
+  const draft = (state as { assistantTask?: AssistantTaskDraft } | null)?.assistantTask;
 
   async function handleSubmit(values: TaskInput): Promise<void> {
-    const created = await endpoints.tasks.create(api, values);
-    navigate(`/app/tasks/${created.id}`, { replace: true });
+    try {
+      const created = await (draft
+        ? endpoints.tasks.createFromAssistant(api, values, draft.company_id)
+        : endpoints.tasks.create(api, values));
+      navigate(`/app/tasks/${created.id}`, { replace: true });
+    } catch (error) {
+      if (draft && (error instanceof NetworkError || error instanceof ApiError && error.isServerError)) {
+        setOutcomeUnknown(true);
+      }
+      throw error;
+    }
+  }
+
+  if (draft && draft.company_id !== activeCompanyId) {
+    return (
+      <div className="ft-form-page">
+        <ErrorState message="Aktif şirket değişti. Görev komutunu tekrar ver." />
+        <Link to="/app">Asistana dön</Link>
+      </div>
+    );
+  }
+
+  if (outcomeUnknown) {
+    return (
+      <div className="ft-form-page" role="status">
+        <p>Görevin kaydedilip kaydedilmediğini doğrulayamadık. Tekrar eklemeden önce görev listesini kontrol et.</p>
+        <Link to="/app/tasks">Görev listesini kontrol et</Link>
+      </div>
+    );
   }
 
   return (
@@ -50,9 +84,9 @@ export function TaskCreatePage() {
         title="Yeni görev"
         submitLabel="Kaydet"
         initialValues={{
-          title: '',
+          title: draft?.title ?? '',
           note: '',
-          scheduledDate: todayAsCalendarDay(),
+          scheduledDate: draft?.scheduled_date ?? todayAsCalendarDay(),
           // Saatsiz başlar: her iş bir randevu değildir.
           scheduledTime: '',
           customerId: '',

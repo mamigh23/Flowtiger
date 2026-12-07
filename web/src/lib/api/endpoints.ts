@@ -124,6 +124,9 @@ export const customers = {
   create: (api: ApiClient, input: { name: string; phone?: string | null }) =>
     api.post<Customer>('customers', input),
 
+  createFromAssistant: (api: ApiClient, input: { name: string; expected_company_id: number }, signal: AbortSignal) =>
+    api.post<Customer>('assistant/customers', input, { signal }),
+
   update: (api: ApiClient, id: number, input: { name: string; phone?: string | null }) =>
     api.put<Customer>(`customers/${id}`, input),
 
@@ -262,6 +265,9 @@ export const payments = {
 
   create: (api: ApiClient, input: PaymentInput) => api.post<Payment>('payments', input),
 
+  createFromAssistant: (api: ApiClient, input: PaymentInput, expectedCompanyId: number) =>
+    api.post<Payment>('assistant/payments', { ...input, expected_company_id: expectedCompanyId }),
+
   update: (api: ApiClient, id: number, input: PaymentInput) =>
     api.put<Payment>(`payments/${id}`, input),
 
@@ -284,6 +290,8 @@ export const payments = {
  * yapılacak bir işin böyle bir özelliği yok.
  */
 export const tasks = {
+  createFromAssistant: (api: ApiClient, input: TaskInput, expectedCompanyId: number) =>
+    api.post<Task>('assistant/tasks', { ...input, expected_company_id: expectedCompanyId }),
   list: (api: ApiClient, params?: { page?: number; per_page?: number; date?: string }) =>
     api.getPaginated<Paginated<Task>>('tasks', { query: params }),
 

@@ -103,6 +103,36 @@ describe('PaymentCreatePage', () => {
 
   // -------------------------------------------------------------- alanlar
 
+  it('asistanın 150 TL komutunu müşteriyle önizler ve yalnızca form onayından sonra kaydeder', async () => {
+    const fetchMock = mockApi({
+      ...ownerSession,
+      ...pickerRoutes,
+      '/assistant/question': () => jsonResponse(200, { data: {
+        intent: 'create_payment', name: 'Ayşe', amount: '150', company_id: 7,
+        financial_date: '2026-11-16', match: 'unique', customer: { id: 503, name: 'Ayşe' },
+      } }),
+      '/assistant/payments': () => jsonResponse(201, { data: created }),
+      '/payments/800': () => jsonResponse(200, { data: created }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    renderApp('/app', { token: 'gecerli-token' });
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByRole('textbox', { name: 'Asistana sorun' }),
+      "Ayşe müşterisine 150 TL'lik ödeme koy{Enter}");
+    await user.click(await screen.findByRole('link', { name: 'Ödemeyi incele ve kaydet' }));
+    expect(await screen.findByLabelText('Tutar')).toHaveValue('150');
+    expect(screen.getByLabelText('Müşteri')).toHaveValue('503');
+    expect(postBody(fetchMock)).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(postBody(fetchMock)).toMatchObject({
+      amount_minor: 15000,
+      customer_id: 503,
+      expected_company_id: 7,
+      financial_date: '2026-11-16',
+    }));
+  });
+
   it('ödeme alanlarını sunar', async () => {
     vi.stubGlobal('fetch', mockApi({ ...ownerSession, ...pickerRoutes }));
 
@@ -114,6 +144,57 @@ describe('PaymentCreatePage', () => {
     expect(screen.getByLabelText('Yöntem')).toBeInTheDocument();
     expect(screen.getByLabelText('Müşteri')).toBeInTheDocument();
     expect(screen.getByLabelText('Not')).toBeInTheDocument();
+  });
+
+  it('asistan ödemesinin yanıtı kaybolduğunda ikinci kayıt yerine listeyi kontrol ettirir', async () => {
+    const fetchMock = mockApi({
+      ...ownerSession,
+      ...pickerRoutes,
+      '/assistant/payments': () => { throw new TypeError('Network failed'); },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    renderApp('/app/payments/new', {
+      token: 'gecerli-token',
+      state: { assistantPayment: {
+        name: 'Ayşe', amount: '150', company_id: 7, financial_date: '2026-11-26',
+        match: 'unique', customer: { id: 501, name: 'Zeynep Kaya' },
+      } },
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Kaydet' }));
+    expect(await screen.findByRole('link', { name: 'Ödeme listesini kontrol et' }))
+      .toHaveAttribute('href', '/app/payments');
+    expect(screen.queryByRole('button', { name: 'Kaydet' })).not.toBeInTheDocument();
+    const writes = fetchMock.mock.calls.filter(([url, init]) =>
+      String(url).includes('/assistant/payments') && init?.method === 'POST');
+    expect(writes).toHaveLength(1);
+  });
+
+  it('farklı şirkete ait ödeme taslağını açmaz', async () => {
+    vi.stubGlobal('fetch', mockApi(ownerSession));
+    renderApp('/app/payments/new', {
+      token: 'gecerli-token',
+      state: { assistantPayment: { company_id: 99 } },
+    });
+    expect(await screen.findByText('Aktif şirket değişti. Ödeme komutunu tekrar ver.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Kaydet' })).not.toBeInTheDocument();
+  });
+
+  it('adı eşleşmeyen müşteri için tutarı korur ve müşteri seçmeden ödeme göndermez', async () => {
+    const fetchMock = mockApi({ ...ownerSession, ...pickerRoutes });
+    vi.stubGlobal('fetch', fetchMock);
+    renderApp('/app/payments/new', {
+      token: 'gecerli-token',
+      state: { assistantPayment: {
+        name: 'Ayşe', amount: '150', company_id: 7, financial_date: '2026-11-26',
+        match: 'missing', customer: null,
+      } },
+    });
+    const user = userEvent.setup();
+    expect(await screen.findByLabelText('Tutar')).toHaveValue('150');
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+    expect(await screen.findByText('Ödeme için bir müşteri seç.')).toBeInTheDocument();
+    expect(postBody(fetchMock)).toBeUndefined();
   });
 
   it('para birimi alanı sunmaz', async () => {

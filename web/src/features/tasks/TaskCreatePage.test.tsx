@@ -68,6 +68,41 @@ describe('TaskCreatePage', () => {
 
   // -------------------------------------------------------------- alanlar
 
+  it('asistanın görev taslağını düzenlenebilir formda açar ve onayla kaydeder', async () => {
+    const fetchMock = mockApi({
+      ...session, ...pickerRoutes,
+      '/assistant/question': () => jsonResponse(200, { data: {
+        intent: 'create_task', title: 'Siparişi hazırla', scheduled_date: '2026-11-28', company_id: 7,
+      } }),
+      '/assistant/tasks': () => jsonResponse(201, { data: created }),
+      '/tasks/300': () => jsonResponse(200, { data: created }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    renderApp('/app', { token: 'gecerli-token' });
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole('textbox', { name: 'Asistana sorun' }),
+      'Yarın siparişi hazırla görevi oluştur{Enter}');
+    await user.click(await screen.findByRole('link', { name: 'Görevi incele ve kaydet' }));
+    expect(await screen.findByLabelText('Başlık')).toHaveValue('Siparişi hazırla');
+    expect(screen.getByLabelText('Tarih')).toHaveValue('2026-11-28');
+    expect(postBody(fetchMock)).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(postBody(fetchMock)).toMatchObject({
+      title: 'Siparişi hazırla', scheduled_date: '2026-11-28', expected_company_id: 7,
+    }));
+  });
+
+  it('başka şirkette hazırlanan görev taslağını durdurur', async () => {
+    vi.stubGlobal('fetch', mockApi(session));
+    renderApp('/app/tasks/new', {
+      token: 'gecerli-token', state: { assistantTask: {
+        title: 'Siparişi hazırla', scheduled_date: '2026-11-28', company_id: 99,
+      } },
+    });
+    expect(await screen.findByText('Aktif şirket değişti. Görev komutunu tekrar ver.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Kaydet' })).not.toBeInTheDocument();
+  });
+
   it('görev alanlarını sunar', async () => {
     vi.stubGlobal('fetch', mockApi({ ...session, ...pickerRoutes }));
 

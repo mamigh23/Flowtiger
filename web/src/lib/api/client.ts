@@ -39,6 +39,14 @@ export class ApiClient {
     return this.request<T>('POST', path, { ...options, body });
   }
 
+  async postAudio(path: string, body: unknown, signal?: AbortSignal): Promise<Blob> {
+    const response = await this.send('POST', path, { body, signal });
+    if (!response.headers.get('Content-Type')?.startsWith('audio/mpeg')) {
+      throw new Error('Ses yanıtı alınamadı.');
+    }
+    return response.blob();
+  }
+
   put<T>(path: string, body?: unknown, options?: RequestOptions) {
     return this.request<T>('PUT', path, { ...options, body });
   }
@@ -73,6 +81,16 @@ export class ApiClient {
   }
 
   private async rawRequest<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
+    const response = await this.send(method, path, options);
+
+    if (response.status === 204 || response.status === 205) {
+      return undefined as T;
+    }
+
+    return await this.parseJson(response) as T;
+  }
+
+  private async send(method: Method, path: string, options: RequestOptions): Promise<Response> {
     const { query, body, signal, authenticated = true } = options;
 
     const headers: Record<string, string> = {
@@ -101,17 +119,11 @@ export class ApiClient {
       throw new NetworkError(cause);
     }
 
-    if (response.status === 204 || response.status === 205) {
-      return undefined as T;
-    }
-
-    const payload = await this.parseJson(response);
-
     if (!response.ok) {
-      throw this.toApiError(response, payload, requestToken);
+      throw this.toApiError(response, await this.parseJson(response), requestToken);
     }
 
-    return payload as T;
+    return response;
   }
 
   private buildUrl(path: string, query?: RequestOptions['query']): string {

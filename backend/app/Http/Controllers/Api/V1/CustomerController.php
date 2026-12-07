@@ -111,6 +111,18 @@ class CustomerController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
+    public function storeFromAssistant(CustomerStoreRequest $request): JsonResponse
+    {
+        $expectedCompany = $request->validate(['expected_company_id' => ['required', 'integer', 'min:1']]);
+        abort_unless(
+            $this->context->id() === (int) $expectedCompany['expected_company_id'],
+            Response::HTTP_CONFLICT,
+            'Aktif şirket değişti. Müşteri ekleme komutunu tekrar ver.',
+        );
+
+        return $this->store($request);
+    }
+
     /**
      * Tek müşteri.
      *

@@ -120,6 +120,18 @@ class TaskController extends Controller
         return TaskResource::make($task->load(self::RELATIONS));
     }
 
+    public function storeFromAssistant(TaskRequest $request): TaskResource
+    {
+        $expected = $request->validate(['expected_company_id' => ['required', 'integer', 'min:1']]);
+        abort_unless(
+            $this->context->id() === (int) $expected['expected_company_id'],
+            409,
+            'Aktif şirket değişti. Görev komutunu tekrar ver.',
+        );
+
+        return $this->store($request);
+    }
+
     /**
      * PUT: tam değiştirme. Gövdede olmayan alan boşaltılır — "saati sil"
      * ile "saate dokunma" ayrımı ancak böyle anlatılabilir.

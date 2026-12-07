@@ -325,6 +325,21 @@ export interface PaymentAllocationInput {
  * PUT'ta `allocations` listesi eskisinin TAMAMEN yerine geçer.
  * `allocated_minor` ve `remaining_minor` gönderilmez; backend reddeder.
  */
+export interface AssistantPaymentDraft {
+  name: string;
+  amount: string;
+  company_id: number;
+  financial_date: string;
+  match: 'missing' | 'unique' | 'multiple';
+  customer: { id: number; name: string } | null;
+}
+
+export interface AssistantTaskDraft {
+  title: string;
+  scheduled_date: string;
+  company_id: number;
+}
+
 export interface PaymentInput {
   financial_date: string;
   amount_minor: number;

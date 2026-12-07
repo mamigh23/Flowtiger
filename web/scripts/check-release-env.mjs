@@ -15,7 +15,10 @@ export function validateReleaseApiUrl(value) {
     host === 'localhost' || host.endsWith('.localhost') ||
     host === '0.0.0.0' || host.startsWith('127.') ||
     host === '[::1]' || host === '[::]' ||
-    host.endsWith('.test') || host.endsWith('.invalid') || host.endsWith('.local')
+    host.endsWith('.test') || host.endsWith('.invalid') || host.endsWith('.local') ||
+    host === 'example.com' || host.endsWith('.example.com') ||
+    host === 'example.org' || host.endsWith('.example.org') ||
+    host === 'example.net' || host.endsWith('.example.net') || host.endsWith('.example')
   ) {
     throw new Error('Yayın API adresi HTTPS kullanmalı ve yerel/test adresi olmamalıdır.');
   }

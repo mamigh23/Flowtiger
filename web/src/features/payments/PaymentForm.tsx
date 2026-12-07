@@ -72,6 +72,7 @@ interface PaymentFormProps {
    */
   extraTargets: FinanceEntryOption[];
   extraCustomer?: { id: number; name: string } | null;
+  requiresCustomer?: boolean;
   cancelTo: string;
   onSubmit: (values: PaymentInput) => Promise<void>;
 }
@@ -82,6 +83,7 @@ export function PaymentForm({
   initialValues,
   extraTargets,
   extraCustomer = null,
+  requiresCustomer = false,
   cancelTo,
   onSubmit,
 }: PaymentFormProps) {
@@ -303,6 +305,7 @@ export function PaymentForm({
 
           <Select
             label="Müşteri"
+            required={requiresCustomer}
             value={customerId}
             onChange={(event) => setCustomerId(event.target.value)}
             error={

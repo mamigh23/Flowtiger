@@ -14,6 +14,17 @@ return [
     |
     */
 
+    'daily_assistant' => [
+        'key' => env('OPENAI_API_KEY'),
+        'model' => env('FLOWTIGER_ASSISTANT_MODEL', 'gpt-5.3-codex'),
+    ],
+
+    'elevenlabs' => [
+        'key' => env('ELEVENLABS_API_KEY'),
+        'voice_id' => env('ELEVENLABS_VOICE_ID'),
+        'model' => env('ELEVENLABS_MODEL_ID', 'eleven_flash_v2_5'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

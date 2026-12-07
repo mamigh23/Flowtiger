@@ -6,8 +6,10 @@ Güncel aşama **Aşama 9 — Web Release Stabilization**. Günlük rehber,
 müşteri/görev, finans/ödeme, ekip/davet, denetim ve profil akışları vardır;
 canlı yayın kabulü bekliyor. Durum ve test kanıtları
 [playbook checkpoint'inde](../FLOWTIGER_PROJECT_PLAYBOOK.md#11-güncel-checkpoint),
-kalan işler [yol haritasında](../docs/ROADMAP.md) izlenir. Mobil, AI ve
-abonelik geliştirmeleri mevcut web yayınının kapsamına girmez.
+kalan işler [yol haritasında](../docs/ROADMAP.md) izlenir. Kullanıcı talimatıyla
+web asistanının yerel geliştirmesi ilerletildi; komutlar, isteğe bağlı AI/ses
+bağlantıları ve veri sınırları [asistan notlarında](../docs/ASSISTANT.md) açıklanır.
+Mobil mağaza yayını ve abonelikler ayrı kabul aşamalarıdır.
 
 ## Kurulum
 

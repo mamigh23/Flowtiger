@@ -88,8 +88,15 @@ export function AppShell() {
   const { activeCompany, activeCompanyId, companies, verifyError, selectionPending, reverify } =
     useCompanies();
   const location = useLocation();
-
+  const mobilePrimaryPaths = ['/app', '/app/tasks', '/app/customers', '/app/finance'];
   const [navOpen, setNavOpen] = useState(false);
+  const moreTabActive =
+    navOpen ||
+    !mobilePrimaryPaths.some(
+      (path) =>
+        location.pathname === path ||
+        (path !== '/app' && location.pathname.startsWith(`${path}/`)),
+    );
   const [menuOpen, setMenuOpen] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -173,16 +180,19 @@ export function AppShell() {
     mainRef.current?.focus({ preventScroll: true });
   }, [location.pathname]);
 
-  /** Menü dışına tıklama ve Esc ile kapanır — klavye kullanıcısı kilitlenmez. */
+  /** Hesap menüsü dışarı tıklama, iki menü de Esc ile kapanır. */
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !navOpen) return;
 
     function handlePointer(event: MouseEvent) {
       if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
     }
 
     function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        setNavOpen(false);
+      }
     }
 
     document.addEventListener('mousedown', handlePointer);
@@ -192,7 +202,7 @@ export function AppShell() {
       document.removeEventListener('mousedown', handlePointer);
       document.removeEventListener('keydown', handleKey);
     };
-  }, [menuOpen]);
+  }, [menuOpen, navOpen]);
 
   return (
     <div
@@ -222,6 +232,7 @@ export function AppShell() {
               key={item.to}
               to={item.to}
               end={'end' in item ? item.end : undefined}
+              onClick={() => setNavOpen(false)}
               title={item.label}
               className={({ isActive }) => `ft-nav__link${isActive ? ' ft-nav__link--active' : ''}`}
             >
@@ -395,6 +406,42 @@ export function AppShell() {
             <Outlet key={companyGeneration} />
           )}
         </main>
+
+        <nav className="ft-mobile-tabs" aria-label="Mobil gezinme">
+          {NAV_ITEMS.filter((item) => ['Bugün', 'Görevler', 'Müşteriler', 'Finans'].includes(item.label)).map(
+            (item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={'end' in item ? item.end : undefined}
+                className={({ isActive }) =>
+                  `ft-mobile-tabs__link${isActive ? ' ft-mobile-tabs__link--active' : ''}`
+                }
+              >
+                <span className="ft-mobile-tabs__icon" aria-hidden="true">
+                  <ModuleIcon name={item.icon} />
+                </span>
+                <span className="ft-mobile-tabs__label">{item.label}</span>
+              </NavLink>
+            ),
+          )}
+          <button
+            type="button"
+            className={`ft-mobile-tabs__link${moreTabActive ? ' ft-mobile-tabs__link--active' : ''}`}
+            onClick={() => setNavOpen((open) => !open)}
+            aria-label="Daha fazla bölüm"
+            aria-expanded={navOpen}
+          >
+            <span className="ft-mobile-tabs__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                <circle cx="5" cy="12" r="1.7" />
+                <circle cx="12" cy="12" r="1.7" />
+                <circle cx="19" cy="12" r="1.7" />
+              </svg>
+            </span>
+            <span className="ft-mobile-tabs__label">Daha fazla</span>
+          </button>
+        </nav>
       </div>
     </div>
   );

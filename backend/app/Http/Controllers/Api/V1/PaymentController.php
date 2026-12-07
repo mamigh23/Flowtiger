@@ -76,6 +76,21 @@ class PaymentController extends Controller
         return PaymentResource::make($payment->load(self::RELATIONS));
     }
 
+    public function storeFromAssistant(PaymentRequest $request): PaymentResource
+    {
+        $expected = $request->validate([
+            'expected_company_id' => ['required', 'integer', 'min:1'],
+            'customer_id' => ['required'],
+        ]);
+        abort_unless(
+            $this->context->id() === (int) $expected['expected_company_id'],
+            409,
+            'Aktif şirket değişti. Ödeme komutunu tekrar ver.',
+        );
+
+        return $this->store($request);
+    }
+
     public function show(Payment $payment): PaymentResource
     {
         $this->authorize('view', $payment);
