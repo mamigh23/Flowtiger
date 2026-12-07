@@ -722,6 +722,149 @@ Bu nedenle lansmana kadar gereksiz büyük refactor, yeni dependency ve mimari d
 
 # 11. GÜNCEL CHECKPOINT
 
+## 07.12.2026 — GitHub paylaşım paketi ve ürün tanıtımı
+
+- Kullanıcı mevcut FlowTiger geliştirmelerinin GitHub'a ayrıntılı olarak
+  gönderilmesini ve görsellerle tanıtılmasını istedi. Kod paketleri ayrıldı:
+  web/asistan `e694760`, test ortamı düzeltmesi `176bf7a`, Android `e0053d4`.
+- Paylaşım öncesi kabul: web 52 dosyada 872/872 test; 15/15 release-env
+  testi ve TypeScript/Vite build başarılı. Mobil 322/322 test, analiz temiz,
+  güncel Android debug APK derlendi. Backend tam paketi yalnızca
+  `flowtiger_test` üzerinde 850/850 test ve 3.332 assertion ile geçti.
+- Windows backend turu PHP 8.4 ve onun eşleşen ini dosyasıyla çalıştırıldı;
+  test anahtarı yalnızca test sürecinde üretildi. Geliştirme anahtarı ve
+  veritabanı değiştirilmedi. Davet URL fallback testi, açık şablon ayarından
+  ayrıldı ve bütün ortam kaynaklarını geri yükler. İlk yoğun paralel web
+  turundaki zaman aşımı/ardışık hatalar sonrası aynı paket tek worker ile
+  872/872 geçti; test süreleri veya doğrulamalar gevşetilmedi.
+- Yeni kök README; ürün akışı, modüller, asistan, kurulum, mimari, testler,
+  web/Android/iOS durumu ve yayın sınırlarını açıklıyor. Üç tanıtım PNG'si,
+  istemleri ve üretim notları `docs/media/` içine eklendi. İllüstrasyonlar
+  gerçek uygulama ekran görüntüsü olarak sunulmaz.
+- GitHub kısa açıklaması ve 11 konu etiketi güncellendi. Kaynak dosyalar,
+  stage edilen paketler ve ana dala gidecek geçmiş anahtar kalıpları için
+  tarandı; bulgu yok. Ortam dosyaları, keystore/APK/SDK ve yerel tasarım
+  çıktıları paylaşım kapsamına alınmadı.
+- Hedef, geçmişi koruyan normal push ile `master` ve mevcut
+  `feat/release-stabilization` dallarını aynı doğrulanmış sürüme taşımaktır.
+  Canlı sunucu yayını, mağaza gönderimi veya yeni iOS kabulü yapılmaz.
+
+## 07.12.2026 — Yerel ağ önizlemesi
+
+- Kullanıcının ağdan erişim isteği için Wi-Fi adresi doğrulandı:
+  bilgisayar `192.168.1.8`, ağ geçidi `192.168.1.1`.
+- Web `http://192.168.1.8:5177` adresinde çalıştırıldı. Vite geliştirme
+  yönlendirmesi `/api` ve `/up` isteklerini yalnızca loopback üzerinde çalışan
+  `127.0.0.1:8010` PHP hizmetine iletir. Tarayıcı API kökü bu oturum için
+  `http://192.168.1.8:5177/api/v1` olarak ayarlandı; anahtar/kalıcı env değişmedi.
+- Sayfa 200, sağlık 200, kimliksiz API 401 ve boş giriş isteği 422 doğrulandı.
+  Typecheck ve diff kontrolü geçti. İlk soğuk PHP açılışı zaman aşımından
+  sonra sağlık/API kontrolleri yeniden başarılı oldu. Başka fiziksel cihazdan
+  erişim ayrıca doğrulanmadı; canlı yayın yapılmadı.
+
+## 29.11.2026 — Web asistanı: öncelikli plan ve takip soruları
+
+- Kullanıcı talimatıyla yerel web asistanı geliştirildi. Günlük plan tüm geçmiş
+  tarihli açık işleri ve bugünü kapsar; yarınki işler ayrıca sorulabilir.
+  En eski tarihler önce, aynı gün içinde kişisel atama/saat sırası kullanılır.
+  Planlama tarihler veya atamalar üzerinde kendiliğinden değişiklik yapmaz.
+- Eksik müşteri adı veya görev başlığı sorulur, sonraki yanıt taslağa dönüşür.
+  Yardım ve vazgeçme akışları eklendi. Mevcut kayıt onayı, policy, tenant ve
+  audit zinciri korundu. Aktif şirket değişimi konuşmayı ve bekleyen istekleri
+  temizler; eski brifing yanıtı daha yeni planın üzerine yazamaz.
+- Serbest ifadeler için Responses yapılandırılmış niyet/ad/başlık/gün çıkarımı
+  ve sunucu doğrulaması eklendi. Model şirket kayıtlarını almaz ve doğrudan
+  işlem çalıştırmaz. Bozuk/eksik/ret/hata yanıtları taslak üretmez. Yerelde
+  OpenAI API anahtarı yok; bu entegrasyonun gerçek sağlayıcı kabulü açık.
+- Gerçek yerel tarayıcıda plan, takip sorusu, müşteri taslağı/vazgeçme, yardım,
+  yarın görünümü ve 390px taşma kontrolü geçti. Sesli brifingde oynatma başladı,
+  `data-speaking=true`/“Brifing okunuyor” görüldü; ikinci dokunuşla durduruldu.
+  Tarayıcı turunda yeni müşteri veya görev kaydedilmedi.
+- Web: 52 dosya / 872 test geçti. Backend: korumalı PostgreSQL `flowtiger_test`
+  üzerinde asistan + müşteri/görev/ödeme API regresyonları 128/128 test,
+  514 assertion geçti. TypeScript/Vite build, Pint ve `git diff --check` temiz.
+  Tam backend paketi bu işte çalıştırılmadı. Test senaryoları komut sınırını
+  koruyacak şekilde ayrıldı; UTC/İstanbul gece yarısı sınırı sabit zamanla
+  doğrulandı. Dış hizmet hata yanıtlarının her biri ayrı sırayla sınanır.
+- Örnek ayar dosyasındaki gerçek ses anahtarı temizlendi; çalışan yerel ayar
+  korundu. Anahtar yenileme kullanıcı tarafında bekliyor. Yeni migration veya
+  bağımlılık yok. Kod yerel; commit/push, canlı yayın veya mobil değişiklik yok.
+  İsim seçimi bekliyor. Sözleşme ve ayarlar: [Asistan notları](docs/ASSISTANT.md).
+
+## 28.11.2026 — Web iç sayfalarında ortak koyu tasarım
+
+- Ana sayfaya özel kabuk renkleri ortak çalışma alanına taşındı. Müşteri,
+  görev, finans/ödeme, ekip/davet, denetim ve profil yüzeyleri lacivert zemin,
+  açık metin ve mavi vurgu kullanır. Formlar, tablolar, odak halkaları ve
+  mobil alt gezinme aynı temaya geçti; açık tema geçersiz kılmaları kaldırıldı.
+- Müşteri oluşturma/düzenleme formuna geri bağlantısı, simgeli başlık,
+  alan örnekleri ve belirgin işlem bölümü eklendi. Masaüstünde iki alan yan
+  yana, dar ekranda tek sütun; mevcut name/phone istek sözleşmesi korundu.
+- Yerel gerçek tarayıcıda ana sayfa, müşteri listesi/ayrıntısı/oluşturma/
+  düzenleme, finans ve gelir formu, görev listesi, ekip, denetim ve profil
+  görüntülendi. 390px oluşturma ve 375px düzenleme kontrolleri geçti;
+  düzenleme ekranında yatay taşma yok, Tab ile telefon alanına ulaşılabiliyor.
+- Tam web paketi 52 dosyada 866/866 test, TypeScript/Vite build ve
+  `git diff --check` geçti. İlgili 7 dosyanın 130 testi ayrıca doğrulandı.
+  Yerel önizleme: `http://127.0.0.1:5177/app/customers/new`.
+  Sunucu yayını, Android/iOS veya backend/migration değişikliği yapılmadı.
+
+## 10.11.2026 — Yerel web + Android kalite kapısı
+
+- Web: 51 dosya / 855 test; typecheck ve 15 release-env testi geçti. İlk tam
+  turda yoğun eşzamanlı yük altında ödeme listesi testi zaman aşımına uğradı;
+  ilgili dosya tek başına ve tüm paket iki worker ile yeniden geçti.
+- Backend: 832 test / 3.129 assertion, yalnızca korumalı `flowtiger_test`
+  veritabanında geçti. Android: 322 test, `flutter analyze` ve debug APK
+  derlemesi geçti (yaklaşık 172 MiB).
+- Android M3 dilimi: oturumdaki kullanıcı gelen davetleri görebilir/kabul
+  edebilir; e-posta doğrulaması gerekiyorsa bağlantı isteyebilir. Kabul aktif
+  şirketi değiştirmez; yeni üyelik sonrası şirket listesi otomatik seçimsiz
+  yenilenir ve "Bu şirkete geç" açık kullanıcı eylemidir. Belirsiz ağ hatasında
+  kabul isteği tekrarlanmaz. 3 yeni regresyon eklendi; tam test sayısı 316'dan
+  319'a çıktı. App Links, guest kabul ve gerçek e-posta/web fallback cihaz
+  kabulü açık; M3 tamamlanmadı.
+- 10.11 devamı: Android HTTPS davet intent'i ve guest kabul formu eklendi;
+  tek kullanımlık token uygulamada loglanmaz/depolanmaz, API POST gövdesinde
+  iletilir. Host/path kontrolü ve guest isteğinde Bearer olmaması test edildi;
+  tam mobil paket 322/322 geçti, Flutter analizi ve debug APK temiz. Güncel
+  hash/ölçü `docs/MOBILE_ENVIRONMENT.md` içinde. `assetlinks.json` release
+  sertifika parmak izi gerektirir; gerçek alan adı doğrulaması ve e-posta
+  bağlantısının cihazda açılması hâlâ bekliyor.
+- Yerel API `/up` 200; web ve kayıt sayfası 200; JSON oturum kontrolü 401,
+  boş kayıt gövdesi beklenen 422. Kullanıcı kaydı oluşturulmadı ve migration
+  çalıştırılmadı. Yerel e-posta mail log'una yönlendirildi.
+- Üretim API adresi hâlâ bilinmiyor; production build, sunucu yayını, HTTPS,
+  e-posta teslimi, Android release imzası ve gerçek kullanıcı/şirket turu açık.
+  Web Aşama 9 ve Android release tamamlanmış sayılmaz; başka ürün aşamasına
+  geçilmedi.
+
+## 08.11.2026 — Web ve Android yayın hazırlığı
+
+- Kapsam kullanıcı talimatıyla web + Android olarak daraltıldı; iOS, kullanıcı
+  MacBook erişimi sağlayana kadar ertelendi. Canlı yayın veya push yapılmadı.
+- Web yerel kalite kapısı: 51 dosyada 855/855 test, `typecheck`, 15/15
+  release-env testi ve geçici dizine production-mode Vite build başarılı.
+  Node 26'da olmayan `window.localStorage.length` erişimi kaldırıldı; token'ın
+  `Storage.setItem` ile yazılmadığını denetleyen test korundu.
+- Gerçek release API adresi yerel yapılandırmadan doğrulanamadı; release env
+  kontrolü güvenli olmayan/yerel API ayarını reddetti. Gerçek HTTPS `/up`,
+  sunucu envanteri, CORS/mail, yedek/rollback ve iki şirketli tarayıcı turu açık.
+  Bu nedenle `build:release` çalıştırılmadı.
+- Android production config artık yalnızca production ortamı + HTTPS `/api/v1`
+  adresine izin verir; debug/test/örnek host, query/fragment ve credentials
+  reddedilir. Release Gradle görevi release keystore env değişkenleri eksikse
+  veya production API tanımı yanlışsa durur; debug imzasına geri dönmez.
+- Android CI iş akışı eklendi (Flutter test/analyze/debug build). Yerel kabul:
+  316/316 mobil test, analyzer 0 sorun, debug APK build başarılı. İmza eksikliği
+  ve localhost API için release guard negatif derlemeleri beklenen şekilde
+  durdu. APK release/AAB oluşturulmadı.
+- Android cihaz/emülatör ADB başlatılamadı; PostgreSQL test portu kapalı olduğu
+  için backend testi koşulmadı. Production API, gerçek kullanıcı zinciri,
+  Play keystore/hesabı ve cihaz kabulü açık. Değişiklikler yerel ve
+  commit edilmemiştir; kullanıcı dosyaları (`Claude outputs/`,
+  `before-redesign.patch`, `web/desktop.ini`) kapsam dışı tutuldu.
+
 ## 18.10.2026 — M1 ikinci parça / şirket verisi ve rota ömrü
 
 - Hesap/şirket/seçim değişiminde müşteri, ekip, davet, denetim, profil ve panel durumu senkron temizlenir. Controller işlem sürümleri geç başarı/hata yanıtlarının yeni veriye yazılmasını engeller. Şirket kimliği istek gövdesine/başlığına eklenmedi.

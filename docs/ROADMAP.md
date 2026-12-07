@@ -8,8 +8,33 @@ ve faz sırasını değiştirmez. Öncelik mevcut web sürümünün yayınıdır
 18.10.2026 yeni kullanıcı talimatı: Android ve iOS için mobil planlama
 yetkilendirildi. [Mobil yol haritası](MOBILE_ROADMAP.md) M0–M7 sırasını
 belirler; mobil hazırlık/geliştirme ilerleyebilir. Web Aşama 9 canlı kabulü
-açık kalır ve mobil üretim yayını için de önkoşuldur. Finance V2, AI ve
+açık kalır ve mobil üretim yayını için de önkoşuldur. Finance V2 ve
 abonelikler henüz başlatılmaz.
+
+29.11.2026 kullanıcı talimatıyla web asistanının yerel geliştirme kapsamı
+ilerletildi: güncel öncelik planı, geciken/yarınki işler, eksik bilgiyi soran
+komutlar ve doğrulanmış doğal dil taslakları. Ayrıntı: [Asistan](ASSISTANT.md).
+Serbest dil modeli için yerelde OpenAI API anahtarı henüz tanımlı değil;
+bu bağlantı taklit sağlayıcı yanıtlarıyla test edilir. Bu çalışma Aşama 12'nin
+tamamlandığı veya canlı web/Android yayın kabulünün kapandığı anlamına gelmez.
+
+10.11.2026 yerel kapı güncellemesi: Web 855/855, backend ayrı
+`flowtiger_test` üzerinde 832/832, Android 322/322 geçti; web typecheck,
+15 yayın yapılandırma testi ve Flutter analiz temiz. Android uygulama içi
+gelen davet/kabul akışı eklendi ve güncel debug APK üretildi. Yerel web/API
+smoke kontrolleri geçti. Gerçek production API, sunucu/HTTPS, Android release
+imzası ve iki şirketli gerçek kullanıcı kabulü açık; yayın yapılmadı.
+Android e-posta davet bağlantısını yakalama ve misafir kabul kodu eklendi;
+domain association (`assetlinks.json`) ve cihazdaki gerçek mail açılışı henüz
+doğrulanmadı.
+
+08.11.2026 yayın kapsamı: Kullanıcı iOS'u MacBook erişimine kadar erteledi;
+aktif hazırlık web + Android'dir. Yerel web doğrulaması 855 test, 15 release
+env testi, typecheck ve geçici dizine production-mode build ile geçti.
+Android 316 test, analyzer ve debug build geçti; release imza/API guard'ları
+eksik imza ve yerel API ile yayını durdurdu. Gerçek production API, çalışan
+test PostgreSQL servisi, sunucu/HTTPS, Android keystore ve cihaz kabulü yok;
+web Aşama 9 ile Android mağaza release'i açık kalır.
 
 ## 1. Yönetim özeti
 
@@ -20,19 +45,23 @@ somut adımı görmeli. Ekran önceliği günlük rehber → mevcut işin ayrın
 Bir kaydın var olması tek başına yapılacak iş/uyarı üretmez.
 
 FlowTiger'ın kimlik/şirket omurgası ve web üzerindeki temel işletme modülleri
-uygulanmıştır. Aktif faz Aşama 9 — Web Release Stabilization'dır.
+uygulanmıştır. Aktif kapsam web yayın hazırlığı ve Android M3 mobil akışlarıdır;
+iOS MacBook erişimine kadar ertelenmiştir. Aktif web fazı Aşama 9 — Web Release
+Stabilization'dır.
 Testleri geçen kod vardır; doğrulanmış canlı release henüz yoktur.
 Kullanıcının son bildirimine göre sunucu kapalıdır. API adresi, sunucu dizini,
 aktif dal/commit, TLS, yedek ve gerçek e-posta teslimi doğrulanmamıştır.
 
-Sıra: mevcut web kabulü → kontrollü yayın → kullanım/işletim doğrulaması →
-ayrıca yetkilendirilirse mobil → Finance V2 → AI → resmi çok platformlu çıkış.
+Sıra: web kabulü sunucu erişimi olduğunda → Android mevcut akış kabulü ve M3
+tamamlama → kullanım/işletim doğrulaması → Finance V2 → AI → resmi çok
+platformlu çıkış.
 SaaS abonelikleri resmi ticari çıkış öncesi ayrı domain olarak ele alınır.
 Takvim, sunucunun açılma ve kabul sonuçları bilinmeden tarih taahhüdüne çevrilmez.
 
 ## 2. Kanıt ve doğrulama durumu
 
-Son çalıştırılmış kontroller: FIN-02 sonrası backend ve AUTH-01 sonrası web 18.10.2026.
+Son çalıştırılmış kontroller: 10.11.2026 — backend 832/832, web 855/855,
+Android 322/322; Android analiz/debug APK, web typecheck ve yayın yapılandırma testleri temiz.
 
 | Kapı | Sonuç | Kanıtın sınırı |
 |---|---|---|

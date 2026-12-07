@@ -4,6 +4,9 @@
 
 Backend foundation çalışmaları tamamlandı; mevcut web ve Flutter temeli bu API'yi kullanır. Ürünün güncel aşaması **Aşama 9 — Web Release Stabilization**: canlı yayın kabulü tamamlanmadı. Bu dosyadaki eski faz numaraları backend foundation tarihçesidir; güncel durum ve sıra [ana playbook](../FLOWTIGER_PROJECT_PLAYBOOK.md#11-güncel-checkpoint), [yol haritası](../docs/ROADMAP.md) ve [web yayın adımlarında](../docs/WEB_RELEASE.md) izlenir.
 
+Web asistanının mevcut komutları, dil/ses ayarları ve veri sınırları:
+[Asistan geliştirme notları](../docs/ASSISTANT.md).
+
 ---
 
 ## Temel güvenlik modeli
@@ -41,8 +44,8 @@ php artisan key:generate
 # PostgreSQL: iki veritabanı gerekir
 #   flowtiger_db    → geliştirme
 #   flowtiger_test  → test (yıkıcıdır, ayrı tutulur)
-createdb flowtiger_db
-createdb flowtiger_test
+createdb --encoding=UTF8 --template=template0 flowtiger_db
+createdb --encoding=UTF8 --template=template0 flowtiger_test
 
 php artisan migrate
 php artisan db:seed        # opsiyonel geliştirme verisi
@@ -50,6 +53,23 @@ php artisan serve
 ```
 
 `.env` içindeki `DB_USERNAME` / `DB_PASSWORD` değerlerini kendi PostgreSQL kullanıcınıza göre doldurun. `.env` **repoya girmez**.
+
+### Web asistanı
+
+“Bugün” brifingi ve hazır sorular FlowTiger görev kayıtlarından çalışır.
+Daha farklı Türkçe soru kalıpları için backend ortamında `OPENAI_API_KEY`
+ayarlanabilir. `FLOWTIGER_ASSISTANT_MODEL` varsayılanı `gpt-5.3-codex` olup
+Responses API kullanır. Sunucu, bilinmeyen soru kalıplarında metni sınıflandırır
+ve cevabı FlowTiger verilerinden oluşturur. API anahtarını backend ortamında
+saklayın. Masaüstü Codex oturumu web sunucusunun API kimlik bilgisi değildir.
+
+Seslendirmeyi etkinleştirmek için backend ortamına ElevenLabs'in Text to Speech
+yetkili `ELEVENLABS_API_KEY` değerini ve seçtiğiniz sesin
+`ELEVENLABS_VOICE_ID` değerini ekleyin. Varsayılan ses modeli
+`ELEVENLABS_MODEL_ID=eleven_flash_v2_5` değeridir. Yapılandırma önbelleğe
+alınmışsa ortam değişikliğinden sonra önbelleği yenileyin.
+Asistan ElevenLabs'e yalnızca günlük görev sayıları ve sabit Türkçe cümleler
+gönderir. Sağlayıcı devre dışıysa ya da yanıt veremezse tarayıcı sesi denenir.
 
 ---
 

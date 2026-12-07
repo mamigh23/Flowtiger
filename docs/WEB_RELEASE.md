@@ -3,6 +3,21 @@
 Hedef: `https://flowt.gemnative.com`. Aşama 9 açık kalır; mobil, Finance V2,
 AI ve abonelikler bu yayının kapsamına girmez.
 
+## Güncel yerel doğrulama — 09.11.2026
+
+- Web: 51 test dosyası / 855 test başarılı; ikinci tam tur iki worker ile
+  geçti. Typecheck ve 15 release-env kontrolü temiz.
+- Backend: ayrı `flowtiger_test` veritabanında 832 test / 3.129 assertion
+  başarılı. Android: 316 test geçti, `flutter analyze` sorun bulmadı.
+- Yerel Laravel API `/up` ve web geliştirme sunucusu yanıt verdi; kayıt
+  sayfası HTTP 200, boş kayıt isteği beklenen 422 doğrulamasını döndürdü.
+  Gerçek hesap oluşturulmadı; e-posta bu oturumda log'a yönlendirildi.
+- Yayın API kontrolü mevcut yerel yapılandırmanın güvensiz/yerel olduğunu
+  reddetti. Gerçek production API origin'i ve `/up` yanıtı doğrulanmadı;
+  bu nedenle `build:release` çalıştırılmadı.
+- Sunucu/HTTPS, mail, yedek/rollback ve iki şirketli gerçek tarayıcı turu
+  henüz doğrulanmadı. Web yayını yapılmadı; Aşama 9 açık.
+
 ## 1. Sunucu açıldığında salt okunur envanter
 
 Sunucuda mevcut proje klasöründen çalıştırın:
