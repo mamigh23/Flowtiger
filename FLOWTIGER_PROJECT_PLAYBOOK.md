@@ -745,9 +745,11 @@ Bu nedenle lansmana kadar gereksiz büyük refactor, yeni dependency ve mimari d
   stage edilen paketler ve ana dala gidecek geçmiş anahtar kalıpları için
   tarandı; bulgu yok. Ortam dosyaları, keystore/APK/SDK ve yerel tasarım
   çıktıları paylaşım kapsamına alınmadı.
-- Hedef, geçmişi koruyan normal push ile `master` ve mevcut
-  `feat/release-stabilization` dallarını aynı doğrulanmış sürüme taşımaktır.
-  Canlı sunucu yayını, mağaza gönderimi veya yeni iOS kabulü yapılmaz.
+- Paylaşım paketi `8035a8c` ile `master` ve mevcut
+  `feat/release-stabilization` dallarına geçmiş korunarak atomik normal push
+  yapıldı; iki uzak dalın hash'i doğrulandı. GitHub varsayılan dalındaki README
+  geri okundu; üç görselin yayımlanan URL'leri 200/image-png ile doğrulandı.
+  Canlı sunucu yayını, mağaza gönderimi veya yeni iOS kabulü yapılmadı.
 
 ## 07.12.2026 — Yerel ağ önizlemesi
 
