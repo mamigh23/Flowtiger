@@ -295,10 +295,23 @@ class InvitationApiTest extends TestCase
      */
     public function test_the_accept_url_is_derived_from_the_frontend_url_environment_variable(): void
     {
-        $original = getenv('FRONTEND_URL');
+        $original = [];
+        foreach (['FRONTEND_URL', 'FLOWTIGER_INVITATION_ACCEPT_URL'] as $key) {
+            $original[$key] = [
+                'process' => getenv($key),
+                'env_exists' => array_key_exists($key, $_ENV),
+                'env' => $_ENV[$key] ?? null,
+                'server_exists' => array_key_exists($key, $_SERVER),
+                'server' => $_SERVER[$key] ?? null,
+            ];
+        }
 
         putenv('FRONTEND_URL=https://ozel-frontend.test');
         $_ENV['FRONTEND_URL'] = 'https://ozel-frontend.test';
+        $_SERVER['FRONTEND_URL'] = 'https://ozel-frontend.test';
+        // This test exercises the fallback, not an explicit template override.
+        putenv('FLOWTIGER_INVITATION_ACCEPT_URL');
+        unset($_ENV['FLOWTIGER_INVITATION_ACCEPT_URL'], $_SERVER['FLOWTIGER_INVITATION_ACCEPT_URL']);
 
         try {
             $config = require base_path('config/flowtiger.php');
@@ -308,16 +321,32 @@ class InvitationApiTest extends TestCase
                 $config['invitations']['accept_url'],
             );
         } finally {
-            if ($original === false) {
-                putenv('FRONTEND_URL');
-                unset($_ENV['FRONTEND_URL']);
-            } else {
-                putenv("FRONTEND_URL={$original}");
-                $_ENV['FRONTEND_URL'] = $original;
+            foreach ($original as $key => $state) {
+                if ($state['process'] === false) {
+                    putenv($key);
+                } else {
+                    putenv($key.'='.$state['process']);
+                }
+                if ($state['env_exists']) {
+                    $_ENV[$key] = $state['env'];
+                } else {
+                    unset($_ENV[$key]);
+                }
+                if ($state['server_exists']) {
+                    $_SERVER[$key] = $state['server'];
+                } else {
+                    unset($_SERVER[$key]);
+                }
             }
         }
 
-        $this->assertSame($original, getenv('FRONTEND_URL'), 'Ortam değişkeni bir sonraki teste sızdı.');
+        foreach ($original as $key => $state) {
+            $this->assertSame($state['process'], getenv($key), 'Ortam değişkeni bir sonraki teste sızdı.');
+            $this->assertSame($state['env_exists'], array_key_exists($key, $_ENV));
+            $this->assertSame($state['env'], $_ENV[$key] ?? null);
+            $this->assertSame($state['server_exists'], array_key_exists($key, $_SERVER));
+            $this->assertSame($state['server'], $_SERVER[$key] ?? null);
+        }
     }
 
     /**
